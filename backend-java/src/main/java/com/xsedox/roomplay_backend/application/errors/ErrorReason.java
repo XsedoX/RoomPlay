@@ -4,7 +4,10 @@ package com.xsedox.roomplay_backend.application.errors;
  * ErrorReason
  */
 public enum ErrorReason {
-  UNKNOWN("Unknown error");
+  FORBIDDEN("Forbidden"),
+  UNKNOWN("Unknown error"),
+  NOT_FOUND("Not found"),
+  BAD_REQUEST("Bad request");
 
   private final String reason;
 

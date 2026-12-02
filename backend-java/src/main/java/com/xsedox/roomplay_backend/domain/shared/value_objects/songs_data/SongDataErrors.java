@@ -6,6 +6,9 @@ import com.xsedox.roomplay_backend.domain.shared.DomainError;
  * SongDataErrors
  */
 public final class SongDataErrors {
+  private SongDataErrors() {
+  }
+
   public static DomainError EXTERNAL_ID_CANNOT_BE_NULL_OR_BLANK = new DomainError(
       "SongDataErrors.EXTERNAL_ID_CANNOT_BE_NULL_OR_BLANK",
       "External id must be provided");

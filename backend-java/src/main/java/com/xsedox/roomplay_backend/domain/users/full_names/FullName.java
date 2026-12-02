@@ -28,4 +28,9 @@ public record FullName(
     }
     return CustomResult.success(new FullName(name, surname));
   }
+
+  @Override
+  public String toString() {
+    return name + " " + surname;
+  }
 }

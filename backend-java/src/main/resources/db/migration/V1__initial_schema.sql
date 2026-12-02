@@ -1,9 +1,9 @@
-CREATE TYPE music_provider AS ENUM ('spotify', 'youtube');
-CREATE TYPE vote_status AS ENUM ('upvoted', 'downvoted', 'not_voted');
-CREATE TYPE song_state AS ENUM ('enqueued', 'playing', 'played', 'paused');
-CREATE TYPE user_role AS ENUM ('host', 'member');
-CREATE TYPE device_type AS ENUM ('desktop', 'mobile');
-CREATE TYPE device_state AS ENUM ('online', 'offline');
+CREATE TYPE music_provider AS ENUM ('SPOTIFY', 'YOUTUBE');
+CREATE TYPE vote_status AS ENUM ('UPVOTED', 'DOWNVOTED', 'NOT_VOTED');
+CREATE TYPE enqueued_song_state AS ENUM ('ENQUEUED', 'PLAYING', 'PLAYED', 'PAUSED');
+CREATE TYPE user_role AS ENUM ('HOST', 'MEMBER', 'INITIATED');
+CREATE TYPE device_type AS ENUM ('DESKTOP', 'MOBILE');
+CREATE TYPE device_state AS ENUM ('ONLINE', 'OFFLINE');
 
 CREATE TABLE rooms (
   id uuid PRIMARY KEY,
@@ -20,7 +20,7 @@ CREATE TABLE rooms (
   scheduled_song_album_cover_url text,
   scheduled_song_music_provider music_provider,
   scheduled_song_isrc varchar(12),
-  scheduled_song_at_utc timestamptz,
+  scheduled_song_scheduled_at_utc timestamptz,
   default_playlist_external_id varchar(255),
   default_playlist_songs_amount SMALLINT,
   default_playlist_title varchar(255)
@@ -30,9 +30,7 @@ CREATE TABLE users (
   id uuid PRIMARY KEY,
   name varchar(255) NOT NULL,
   surname varchar(255) NOT NULL,
-  user_role user_role,
-  room_id uuid REFERENCES rooms(id) ON DELETE SET NULL,
-  boost_used_at_utc timestamptz
+  room_id uuid REFERENCES rooms(id) ON DELETE SET NULL
 );
 
 CREATE TABLE external_credentials (
@@ -67,7 +65,7 @@ CREATE TABLE enqueued_songs (
   isrc varchar(12),
   added_at_utc timestamptz NOT NULL,
   started_at_utc timestamptz,
-  song_state song_state NOT NULL,
+  song_state enqueued_song_state NOT NULL,
   added_by_user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -80,7 +78,9 @@ CREATE TABLE votes_metadata (
 
 CREATE TABLE rooms_members (
   room_id uuid NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id uuid UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_role user_role NOT NULL,
+  boost_used_at_utc timestamptz,
   PRIMARY KEY (room_id, user_id)
 );
 

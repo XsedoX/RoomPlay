@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.enqueued_song_states.EnqueuedSongState;
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.votes_metadata.VoteMetadata;
-import com.xsedox.roomplay_backend.domain.shared.AbstractAggregateRoot;
+import com.xsedox.roomplay_backend.domain.shared.AbstractEntity;
 import com.xsedox.roomplay_backend.domain.shared.DomainError;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 import com.xsedox.roomplay_backend.domain.shared.value_objects.songs_data.SongData;
@@ -35,7 +35,10 @@ import jakarta.validation.constraints.NotNull;
  */
 @Entity
 @Table(name = "enqueued_songs")
-public class EnqueuedSong extends AbstractAggregateRoot<EnqueuedSongId> {
+public class EnqueuedSong extends AbstractEntity<EnqueuedSongId> {
+  protected EnqueuedSong() {
+  }
+
   @Embedded
   private SongData songData;
   @NotNull
@@ -45,17 +48,16 @@ public class EnqueuedSong extends AbstractAggregateRoot<EnqueuedSongId> {
   private Instant startedAtUtc;
   @JdbcTypeCode(SqlTypes.NAMED_ENUM)
   @NotNull
-  private EnqueuedSongState state;
-  @Embedded
+  @Column(columnDefinition = "enqueued_song_state")
+  private EnqueuedSongState songState;
   @ElementCollection(fetch = FetchType.EAGER)
   @NotNull
-  @CollectionTable(name = "users_votes", joinColumns = @JoinColumn(name = "enqueued_song_id"))
+  @CollectionTable(name = "votes_metadata", joinColumns = @JoinColumn(name = "enqueued_song_id"))
   @AttributeOverrides({
-      @AttributeOverride(name = "userId.value", column = @Column(name = "user_id")),
-      @AttributeOverride(name = "vote_status", column = @Column(name = "vote_status"))
+      @AttributeOverride(name = "votedBy.value", column = @Column(name = "user_id")),
+      @AttributeOverride(name = "voteStatus", column = @Column(name = "vote_status"))
   })
   private Set<VoteMetadata> votes = new HashSet<>();
-  @NotNull
   @Embedded
   @NotNull
   @AttributeOverride(name = "value", column = @Column(name = "added_by_user_id"))
@@ -73,8 +75,8 @@ public class EnqueuedSong extends AbstractAggregateRoot<EnqueuedSongId> {
     return Optional.ofNullable(startedAtUtc);
   }
 
-  public EnqueuedSongState getState() {
-    return state;
+  public EnqueuedSongState getSongState() {
+    return songState;
   }
 
   public Set<VoteMetadata> getVotes() {
@@ -92,7 +94,7 @@ public class EnqueuedSong extends AbstractAggregateRoot<EnqueuedSongId> {
     this.songData = songData;
     this.addedAtUtc = addedAtUtc;
     this.startedAtUtc = startedAtUtc;
-    this.state = state;
+    this.songState = state;
     this.votes = votes;
     this.addedByUserId = addedByUserId;
   }

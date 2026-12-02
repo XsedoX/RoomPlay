@@ -5,7 +5,7 @@ import java.time.Instant;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import com.sun.istack.NotNull;
+import com.xsedox.roomplay_backend.domain.external_credentials.refresh_tokens.EncryptedRefreshToken;
 import com.xsedox.roomplay_backend.domain.shared.AbstractAggregateRoot;
 import com.xsedox.roomplay_backend.domain.shared.DomainError;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
@@ -19,6 +19,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "external_credentials")
@@ -29,14 +30,17 @@ public class ExternalCredentials extends AbstractAggregateRoot<UserId> {
   private String externalId;
   @Embedded
   @AttributeOverrides({
-      @AttributeOverride(name = "token.value", column = @Column(name = "access_token")),
-      @AttributeOverride(name = "token.expiresAtUtc", column = @Column(name = "access_token_expires_at_utc"))
+      @AttributeOverride(name = "value.value", column = @Column(name = "access_token")),
+      @AttributeOverride(name = "expiresAtUtc", column = @Column(name = "access_token_expires_at_utc"))
   })
   private Token accessToken;
   @NotNull
-  private String refreshToken;
+  @Embedded
+  @AttributeOverride(name = "value", column = @Column(name = "refresh_token"))
+  private EncryptedRefreshToken refreshToken;
   @NotNull
   @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+  @Column(columnDefinition = "music_provider")
   private MusicProvider musicProvider;
   @NotNull
   private Instant accessTokenIssuedAtUtc;
@@ -44,7 +48,7 @@ public class ExternalCredentials extends AbstractAggregateRoot<UserId> {
   protected ExternalCredentials() {
   }
 
-  private ExternalCredentials(UserId id, String externalId, Token accessToken, String refreshToken,
+  private ExternalCredentials(UserId id, String externalId, Token accessToken, EncryptedRefreshToken refreshToken,
       MusicProvider musicProvider, Instant accessTokenIssuedAtUtc) {
     super(id);
     this.externalId = externalId;
@@ -55,15 +59,15 @@ public class ExternalCredentials extends AbstractAggregateRoot<UserId> {
   }
 
   public static CustomResult<ExternalCredentials, DomainError> create(UserId id, String externalId, Token accessToken,
-      String refreshToken, MusicProvider musicProvider, Instant accessTokenIssuedAtUtc) {
+      EncryptedRefreshToken refreshToken, MusicProvider musicProvider, Instant accessTokenIssuedAtUtc) {
     if (externalId == null || externalId.isBlank()) {
       return CustomResult.failure(ExternalCredentialsErrors.EXTERNAL_ID_CANNOT_BE_NULL_OR_BLANK);
     }
     if (accessToken == null) {
       return CustomResult.failure(ExternalCredentialsErrors.ACCESS_TOKEN_CANNOT_BE_NULL);
     }
-    if (refreshToken == null || refreshToken.isBlank()) {
-      return CustomResult.failure(ExternalCredentialsErrors.REFRESH_TOKEN_CANNOT_BE_NULL_OR_BLANK);
+    if (refreshToken == null) {
+      return CustomResult.failure(ExternalCredentialsErrors.REFRESH_TOKEN_CANNOT_BE_NULL);
     }
     if (musicProvider == null) {
       return CustomResult.failure(ExternalCredentialsErrors.MUSIC_PROVIDER_CANNOT_BE_NULL);
@@ -76,11 +80,20 @@ public class ExternalCredentials extends AbstractAggregateRoot<UserId> {
         accessTokenIssuedAtUtc));
   }
 
+  public void issueNewAccessToken(Token newAccessToken, Instant newAccessTokenIssuedAtUtc) {
+    this.accessToken = newAccessToken;
+    this.accessTokenIssuedAtUtc = newAccessTokenIssuedAtUtc;
+  }
+
+  public void issueNewRefreshToken(EncryptedRefreshToken newRefreshToken) {
+    this.refreshToken = newRefreshToken;
+  }
+
   public String getExternalId() {
     return externalId;
   }
 
-  public String getRefreshToken() {
+  public EncryptedRefreshToken getRefreshToken() {
     return refreshToken;
   }
 

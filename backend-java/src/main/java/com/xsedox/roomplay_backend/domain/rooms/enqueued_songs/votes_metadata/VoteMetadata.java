@@ -10,15 +10,17 @@ import com.xsedox.roomplay_backend.domain.shared.DomainError;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 import com.xsedox.roomplay_backend.domain.users.UserId;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * VoteMetadata
  */
 @Embeddable
 public record VoteMetadata(
-    UserId votedBy,
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM) VoteStatus voteStatus) {
+    @NotNull UserId votedBy,
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM) @Column(columnDefinition = "vote_status") VoteStatus voteStatus) {
   public VoteMetadata {
     Objects.requireNonNull(votedBy, VoteMetadataErrors.VOTED_BY_CANNOT_BE_NULL.message());
     Objects.requireNonNull(voteStatus, VoteMetadataErrors.VOTE_STATUS_CANNOT_BE_NULL.message());

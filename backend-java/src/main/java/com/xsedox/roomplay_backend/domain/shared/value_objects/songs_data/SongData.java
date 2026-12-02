@@ -13,6 +13,7 @@ import com.xsedox.roomplay_backend.domain.shared.DomainError;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 import com.xsedox.roomplay_backend.domain.shared.value_objects.music_providers.MusicProvider;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotNull;
 
@@ -30,9 +31,11 @@ public class SongData {
   @NotNull
   private int durationSeconds;
   @NotNull
+  @JdbcTypeCode(SqlTypes.VARCHAR)
   private URI albumCoverUrl;
   @JdbcTypeCode(SqlTypes.NAMED_ENUM)
   @NotNull
+  @Column(columnDefinition = "music_provider")
   private MusicProvider musicProvider;
   private @Nullable String isrc;
 
@@ -72,29 +75,14 @@ public class SongData {
       URI albumCoverUrl,
       MusicProvider musicProvider,
       @Nullable String isrc) {
-    if (externalId == null || externalId.isBlank()) {
-      throw new IllegalArgumentException(SongDataErrors.EXTERNAL_ID_CANNOT_BE_NULL_OR_BLANK.message());
-    }
 
-    if (title == null || title.isBlank()) {
-      throw new IllegalArgumentException(SongDataErrors.TITLE_CANNOT_BE_NULL_OR_BLANK.message());
-    }
-
-    if (author == null || author.isBlank()) {
-      throw new IllegalArgumentException(SongDataErrors.AUTHOR_CANNOT_BE_NULL_OR_BLANK.message());
-    }
-
-    if (durationSeconds <= 0) {
-      throw new IllegalArgumentException(SongDataErrors.DURATION_SECONDS_MUST_BE_GREATER_THAN_0.message());
-    }
-
-    if (albumCoverUrl == null) {
-      throw new IllegalArgumentException(SongDataErrors.ALBUM_COVER_URL_CANNOT_BE_NULL.message());
-    }
-
-    if (musicProvider == null) {
-      throw new IllegalArgumentException(SongDataErrors.MUSIC_PROVIDER_CANNOT_BE_NULL.message());
-    }
+    this.externalId = externalId;
+    this.title = title;
+    this.author = author;
+    this.durationSeconds = durationSeconds;
+    this.albumCoverUrl = albumCoverUrl;
+    this.musicProvider = musicProvider;
+    this.isrc = isrc;
   }
 
   @Override

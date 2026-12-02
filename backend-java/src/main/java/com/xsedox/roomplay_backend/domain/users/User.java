@@ -2,28 +2,22 @@ package com.xsedox.roomplay_backend.domain.users;
 
 import java.time.Instant;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-import org.jspecify.annotations.Nullable;
-
-import com.xsedox.roomplay_backend.domain.rooms.RoomId;
 import com.xsedox.roomplay_backend.domain.shared.AbstractAggregateRoot;
 import com.xsedox.roomplay_backend.domain.shared.DomainError;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 import com.xsedox.roomplay_backend.domain.shared.result.Failure;
 import com.xsedox.roomplay_backend.domain.shared.result.Success;
 import com.xsedox.roomplay_backend.domain.users.devices.Device;
+import com.xsedox.roomplay_backend.domain.users.devices.DeviceId;
 import com.xsedox.roomplay_backend.domain.users.devices.device_types.DeviceType;
 import com.xsedox.roomplay_backend.domain.users.full_names.FullName;
-import com.xsedox.roomplay_backend.domain.users.user_roles.UserRole;
 
-import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -37,54 +31,78 @@ import jakarta.validation.constraints.NotNull;
 public class User extends AbstractAggregateRoot<UserId> {
   @Embedded
   private FullName fullName;
-  @Nullable
-  @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-  private UserRole userRole;
-  @Embedded
-  @Nullable
-  @AttributeOverride(name = "value", column = @Column(name = "room_id"))
-  private RoomId roomId;
   @NotNull
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-  @JoinColumn(name = "user_id")
+  @JoinColumn(name = "user_id", nullable = false)
   private Set<Device> devices = new HashSet<>();
-  @Nullable
-  private Instant boostUsedAtUtc;
 
   public FullName getFullName() {
     return fullName;
-  }
-
-  public Optional<UserRole> getUserRole() {
-    return Optional.ofNullable(userRole);
-  }
-
-  public Optional<RoomId> getRoomId() {
-    return Optional.ofNullable(roomId);
   }
 
   public Set<Device> getDevices() {
     return Collections.unmodifiableSet(devices);
   }
 
-  public Optional<Instant> getBoostUsedAtUtc() {
-    return Optional.ofNullable(boostUsedAtUtc);
-  }
-
   protected User() {
   }
 
-  private User(UserId id, FullName fullName, UserRole userRole, RoomId roomId, Set<Device> devices,
-      Instant boostUsedAtUtc) {
+  private User(UserId id, FullName fullName, Set<Device> devices) {
     super(id);
     this.fullName = fullName;
-    this.userRole = userRole;
-    this.roomId = roomId;
     this.devices = devices;
-    this.boostUsedAtUtc = boostUsedAtUtc;
   }
 
-  public static CustomResult<User, DomainError> create(FullName fullName, DeviceType deviceType,
+  public void changeFullName(FullName newFullName) {
+    this.fullName = newFullName;
+  }
+
+  public boolean checkDeviceOwnership(DeviceId deviceId) {
+    return this.devices.stream().anyMatch(device -> device.getId().equals(deviceId));
+  }
+
+  public void refreshDeviceState(DeviceId deviceId, Instant lastLoggedInUtc) {
+    Optional<Device> deviceOptional = getDeviceById(deviceId);
+    if (deviceOptional.isPresent()) {
+      Device device = deviceOptional.get();
+      device.refreshDeviceState(lastLoggedInUtc);
+    }
+  }
+
+  private Optional<Device> getDeviceById(DeviceId deviceId) {
+    return this.devices.stream()
+        .filter(device -> device.getId().equals(deviceId))
+        .findFirst();
+  }
+
+  public Device getMostRecentDevice() {
+    return this.devices.stream().max(Comparator.comparing(Device::getLastLoggedInUtc))
+        .orElseThrow(() -> new IllegalStateException("No devices found for the user"));
+  }
+
+  public DeviceId loginWithNewDevice(DeviceType deviceType, Instant currentTime) {
+    CustomResult<Device, DomainError> deviceResult = Device.create(deviceType, currentTime);
+    Device device;
+    switch (deviceResult) {
+      case
+
+          Success(var createdDevice):
+        device = createdDevice;
+        break;
+      case
+
+          Failure(var error):
+        throw new IllegalStateException("Failed to create a new device: " + error);
+      default:
+        throw new IllegalStateException("Unexpected value: " + deviceResult);
+    }
+
+    this.devices.add(device);
+    return device.getId();
+
+  }
+
+  public static CustomResult<User, DomainError> register(FullName fullName, DeviceType deviceType,
       Instant deviceLastLoggedInUtc) {
     CustomResult<Device, DomainError> deviceResult = Device.create(deviceType, deviceLastLoggedInUtc);
     Device device;
@@ -97,7 +115,10 @@ public class User extends AbstractAggregateRoot<UserId> {
       default:
         throw new IllegalStateException("Unexpected value: " + deviceResult);
     }
-    User user = new User(UserId.create(), fullName, null, null, Set.of(device), null);
+
+    User user = new User(UserId.create(),
+        fullName,
+        new HashSet<>(Set.of(device)));
     return CustomResult.success(user);
   }
 }

@@ -6,6 +6,9 @@ import com.xsedox.roomplay_backend.domain.shared.DomainError;
  * VoteMetadataErrors
  */
 public final class VoteMetadataErrors {
+  private VoteMetadataErrors() {
+  }
+
   public static DomainError VOTED_BY_CANNOT_BE_NULL = new DomainError("VoteMetadataErrors.VOTED_BY_CANNOT_BE_NULL",
       "votedBy must be provided");
 
