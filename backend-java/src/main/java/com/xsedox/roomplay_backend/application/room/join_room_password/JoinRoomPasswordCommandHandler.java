@@ -6,7 +6,7 @@ import com.xsedox.roomplay_backend.application.contracts.RoomRepository;
 import com.xsedox.roomplay_backend.application.contracts.UserRepository;
 import com.xsedox.roomplay_backend.application.contracts.messaging.CommandHandler;
 import com.xsedox.roomplay_backend.application.errors.ApplicationError;
-import com.xsedox.roomplay_backend.domain.shared.contracts.PasswordHasher;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringHasher;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 
 /**
@@ -15,11 +15,11 @@ import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 @Component
 public final class JoinRoomPasswordCommandHandler implements CommandHandler<JoinRoomPasswordCommand, Void> {
   private final RoomRepository roomRepository;
-  private final PasswordHasher passwordHasher;
+  private final StringHasher passwordHasher;
   private final UserRepository userRepository;
 
   public JoinRoomPasswordCommandHandler(RoomRepository roomRepository,
-      PasswordHasher passwordHasher, UserRepository userRepository) {
+      StringHasher passwordHasher, UserRepository userRepository) {
     this.roomRepository = roomRepository;
     this.passwordHasher = passwordHasher;
     this.userRepository = userRepository;

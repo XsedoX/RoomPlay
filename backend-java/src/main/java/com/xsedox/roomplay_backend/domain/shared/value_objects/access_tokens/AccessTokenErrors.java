@@ -1,9 +1,9 @@
-package com.xsedox.roomplay_backend.domain.shared.value_objects.tokens;
+package com.xsedox.roomplay_backend.domain.shared.value_objects.access_tokens;
 
 import com.xsedox.roomplay_backend.domain.shared.DomainError;
 
-public final class TokenErrors {
-  private TokenErrors() {
+public final class AccessTokenErrors {
+  private AccessTokenErrors() {
   }
 
   public static final DomainError TOKEN_EXPIRATION_TIME_CANNOT_BE_NULL = new DomainError(

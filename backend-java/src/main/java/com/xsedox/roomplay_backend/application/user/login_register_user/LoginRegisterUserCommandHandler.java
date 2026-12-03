@@ -5,19 +5,18 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
+import com.xsedox.roomplay_backend.application.contracts.Clock;
 import com.xsedox.roomplay_backend.application.contracts.ExternalCredentialsRepository;
 import com.xsedox.roomplay_backend.application.contracts.UserRepository;
 import com.xsedox.roomplay_backend.application.contracts.messaging.CommandHandler;
 import com.xsedox.roomplay_backend.application.errors.ApplicationError;
 import com.xsedox.roomplay_backend.domain.external_credentials.ExternalCredentials;
-import com.xsedox.roomplay_backend.domain.external_credentials.refresh_tokens.EncryptedRefreshToken;
 import com.xsedox.roomplay_backend.domain.shared.DomainError;
-import com.xsedox.roomplay_backend.domain.shared.contracts.Encrypter;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 import com.xsedox.roomplay_backend.domain.shared.result.Failure;
-import com.xsedox.roomplay_backend.domain.shared.value_objects.music_providers.MusicProvider;
-import com.xsedox.roomplay_backend.domain.shared.value_objects.tokens.Token;
-import com.xsedox.roomplay_backend.domain.shared.value_objects.tokens.encrypted_tokens.EncryptedToken;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.access_tokens.AccessToken;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.encypted_strings.EncryptedString;
 import com.xsedox.roomplay_backend.domain.users.User;
 import com.xsedox.roomplay_backend.domain.users.devices.DeviceId;
 import com.xsedox.roomplay_backend.domain.users.full_names.FullName;
@@ -28,15 +27,17 @@ import com.xsedox.roomplay_backend.domain.users.full_names.FullName;
 @Component
 public final class LoginRegisterUserCommandHandler
     implements CommandHandler<LoginRegisterUserCommand, LoginRegisterUserCommandResponse> {
-  private final Encrypter tokenEncrypter;
+  private final StringEncrypter tokenEncrypter;
   private final ExternalCredentialsRepository externalCredentialsRepository;
   private final UserRepository userRepository;
+  private final Clock clock;
 
   public LoginRegisterUserCommandHandler(ExternalCredentialsRepository externalCredentialsRepository,
-      Encrypter tokenEncrypter, UserRepository userRepository) {
+      StringEncrypter tokenEncrypter, UserRepository userRepository, Clock clock) {
     this.tokenEncrypter = tokenEncrypter;
     this.externalCredentialsRepository = externalCredentialsRepository;
     this.userRepository = userRepository;
+    this.clock = clock;
   }
 
   @Override
@@ -62,22 +63,29 @@ public final class LoginRegisterUserCommandHandler
     User user = userResult.getData();
     this.userRepository.save(user);
 
-    var tokenResult = EncryptedToken.create(request.credentialsDto().accessToken(), this.tokenEncrypter)
-        .flatMap(encryptedToken -> Token.create(encryptedToken, request.credentialsDto().accessTokenExpiresAtUtc()))
-        .mapError(error -> ApplicationError.fromDomainError("LoginRegisterUserCommandHandler", error));
-    if (tokenResult instanceof Failure<Token, ApplicationError> failure) {
-      return CustomResult.failure(failure.error());
+    var encryptedTokenResult = EncryptedString.create(request.credentialsDto().accessToken(), this.tokenEncrypter);
+    if (encryptedTokenResult instanceof Failure<EncryptedString, DomainError> failure) {
+      return CustomResult.failure(ApplicationError.fromDomainError("LoginRegisterUserCommandHandler", failure.error()));
+    }
+    var tokenResult = AccessToken.create(encryptedTokenResult.getData(), clock.getCurrentTime());
+    if (tokenResult instanceof Failure<AccessToken, DomainError> failure) {
+      return CustomResult.failure(ApplicationError.fromDomainError("LoginRegisterUserCommandHandler", failure.error()));
     }
     var accessToken = tokenResult.getData();
-    var externalCredentialsResult = EncryptedRefreshToken
-        .create(request.credentialsDto().refreshToken(), this.tokenEncrypter)
-        .flatMap(unwrappedRefreshToken -> ExternalCredentials.create(user.getId(),
-            request.credentialsDto().externalId(), accessToken, unwrappedRefreshToken,
-            MusicProvider.YOUTUBE, Instant.now()))
-        .mapError(error -> ApplicationError.fromDomainError("LoginRegisterUserCommandHandler", error));
-    if (externalCredentialsResult instanceof Failure<ExternalCredentials, ApplicationError> failure) {
-      return CustomResult.failure(failure.error());
+
+    var encryptedRefreshTokenResult = EncryptedString.create(request.credentialsDto().refreshToken(),
+        this.tokenEncrypter);
+    if (encryptedRefreshTokenResult instanceof Failure<EncryptedString, DomainError> failure) {
+      return CustomResult.failure(ApplicationError.fromDomainError("LoginRegisterUserCommandHandler", failure.error()));
     }
+    var externalCredentialsResult = ExternalCredentials.create(
+        user.getId(),
+        request.credentialsDto().externalId(),
+        accessToken,
+        encryptedRefreshTokenResult.getData(),
+        request.credentialsDto().musicProvider(),
+        clock.getCurrentTime())
+        .mapError(error -> ApplicationError.fromDomainError("LoginRegisterUserCommandHandler", error));
     ExternalCredentials externalCredentials = externalCredentialsResult.getData();
     this.externalCredentialsRepository.save(externalCredentials);
     return CustomResult.success(new LoginRegisterUserCommandResponse(user.getId(), user.getMostRecentDevice().getId()));
@@ -85,10 +93,10 @@ public final class LoginRegisterUserCommandHandler
 
   private CustomResult<LoginRegisterUserCommandResponse, ApplicationError> loginUser(
       ExternalCredentials loggedInUserCredentials, LoginRegisterUserCommand request) {
-    CustomResult<FullName, ApplicationError> fullNameResult = EncryptedToken
+    CustomResult<FullName, ApplicationError> fullNameResult = EncryptedString
         .create(request.credentialsDto().accessToken(), this.tokenEncrypter)
         .flatMap(
-            encryptedToken -> Token.create(encryptedToken, request.credentialsDto().accessTokenExpiresAtUtc()))
+            encryptedToken -> AccessToken.create(encryptedToken, request.credentialsDto().accessTokenExpiresAtUtc()))
         .flatMap(token -> {
           loggedInUserCredentials.issueNewAccessToken(token, Instant.now());
           return updateRefreshTokenIfPresent(loggedInUserCredentials, request.credentialsDto().refreshToken());
@@ -119,7 +127,7 @@ public final class LoginRegisterUserCommandHandler
   private CustomResult<Void, DomainError> updateRefreshTokenIfPresent(
       ExternalCredentials loggedInUserCredentials, String refreshToken) {
     if (refreshToken != null) {
-      return EncryptedRefreshToken
+      return EncryptedString
           .create(refreshToken, this.tokenEncrypter)
           .flatMap(unwrappedRefreshToken -> {
             loggedInUserCredentials.issueNewRefreshToken(unwrappedRefreshToken);

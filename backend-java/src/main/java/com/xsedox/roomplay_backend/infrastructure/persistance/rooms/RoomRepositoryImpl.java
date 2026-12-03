@@ -12,8 +12,8 @@ import com.xsedox.roomplay_backend.application.room.get_room.PlayingSongDto;
 import com.xsedox.roomplay_backend.application.room.get_room.RoomListSongDto;
 import com.xsedox.roomplay_backend.domain.rooms.Room;
 import com.xsedox.roomplay_backend.domain.rooms.RoomId;
-import com.xsedox.roomplay_backend.domain.rooms.qr_codes.EncryptedQrCode;
-import com.xsedox.roomplay_backend.domain.shared.contracts.Encrypter;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.encypted_strings.EncryptedString;
 import com.xsedox.roomplay_backend.domain.users.UserId;
 
 /**
@@ -22,9 +22,9 @@ import com.xsedox.roomplay_backend.domain.users.UserId;
 @Repository
 public class RoomRepositoryImpl implements RoomRepository {
   private final RoomJpaRepository roomJpaRepository;
-  private final Encrypter encrypter;
+  private final StringEncrypter encrypter;
 
-  public RoomRepositoryImpl(RoomJpaRepository roomJpaRepository, Encrypter encrypter) {
+  public RoomRepositoryImpl(RoomJpaRepository roomJpaRepository, StringEncrypter encrypter) {
     this.roomJpaRepository = roomJpaRepository;
     this.encrypter = encrypter;
     super();
@@ -62,7 +62,7 @@ public class RoomRepositoryImpl implements RoomRepository {
       return Optional.empty();
     }
     List<RoomListSongDto> songs = roomJpaRepository.findRoomListSongDtoByUserId(userId);
-    EncryptedQrCode encryptedQrCode = roomInfoHeader.encryptedQrCode();
+    EncryptedString encryptedQrCode = roomInfoHeader.encryptedQrCode();
     BoostDataDto boostData = null;
     if (roomInfoHeader.boostCooldownSeconds() != null && roomInfoHeader.boostUsedAtUtc() != null) {
       boostData = new BoostDataDto(
@@ -79,7 +79,7 @@ public class RoomRepositoryImpl implements RoomRepository {
         roomInfoHeader.name(),
         boostData,
         songs,
-        encrypter.decrypt(encryptedQrCode.value()),
+        encrypter.decrypt(encryptedQrCode),
         playingSong,
         roomInfoHeader.userRole(),
         musicProviderOptional.get()));

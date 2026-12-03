@@ -3,10 +3,9 @@ package com.xsedox.roomplay_backend.infrastructure.persistance.testdata;
 import java.time.Instant;
 
 import com.xsedox.roomplay_backend.domain.external_credentials.ExternalCredentials;
-import com.xsedox.roomplay_backend.domain.external_credentials.refresh_tokens.EncryptedRefreshToken;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.access_tokens.AccessToken;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.encypted_strings.EncryptedString;
 import com.xsedox.roomplay_backend.domain.shared.value_objects.music_providers.MusicProvider;
-import com.xsedox.roomplay_backend.domain.shared.value_objects.tokens.Token;
-import com.xsedox.roomplay_backend.domain.shared.value_objects.tokens.encrypted_tokens.EncryptedToken;
 import com.xsedox.roomplay_backend.domain.users.UserId;
 
 /**
@@ -20,13 +19,13 @@ public final class ExternalCredentialsTestDataFactory {
     return createExternalCredentials(UserId.create());
   }
 
-  public static Token createToken() {
+  public static AccessToken createToken() {
     var issuedAt = Instant.now();
-    return new Token(new EncryptedToken("test-encrypted-access-token"), issuedAt.plusSeconds(3600));
+    return new AccessToken(new EncryptedString("test-encrypted-access-token"), issuedAt.plusSeconds(3600));
   }
 
-  public static EncryptedRefreshToken createEncryptedRefreshToken() {
-    return new EncryptedRefreshToken("test-encrypted-refresh-token");
+  public static EncryptedString createEncryptedRefreshToken() {
+    return new EncryptedString("test-encrypted-refresh-token");
   }
 
   public static ExternalCredentials createExternalCredentials(UserId userId) {

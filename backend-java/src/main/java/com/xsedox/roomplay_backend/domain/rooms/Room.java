@@ -11,15 +11,15 @@ import org.jspecify.annotations.Nullable;
 
 import com.xsedox.roomplay_backend.domain.rooms.default_playlists.DefaultPlaylist;
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.EnqueuedSong;
-import com.xsedox.roomplay_backend.domain.rooms.password_hashes.PasswordHash;
-import com.xsedox.roomplay_backend.domain.rooms.qr_codes.EncryptedQrCode;
 import com.xsedox.roomplay_backend.domain.rooms.rooms_members_metadata.RoomsMembersMetadata;
 import com.xsedox.roomplay_backend.domain.rooms.scheduled_songs.ScheduledSong;
 import com.xsedox.roomplay_backend.domain.rooms.user_roles.UserRole;
 import com.xsedox.roomplay_backend.domain.shared.AbstractAggregateRoot;
 import com.xsedox.roomplay_backend.domain.shared.DomainError;
-import com.xsedox.roomplay_backend.domain.shared.contracts.PasswordHasher;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringHasher;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.encypted_strings.EncryptedString;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.hashed_strings.HashedString;
 import com.xsedox.roomplay_backend.domain.users.UserId;
 
 import jakarta.persistence.AttributeOverride;
@@ -55,10 +55,10 @@ public class Room extends AbstractAggregateRoot<RoomId> {
   private String name;
   @Embedded
   @AttributeOverride(name = "value", column = @Column(name = "password_hash"))
-  private PasswordHash passwordHash;
+  private HashedString passwordHash;
   @Embedded
   @AttributeOverride(name = "value", column = @Column(name = "encrypted_qr_code"))
-  private EncryptedQrCode encryptedQrCode;
+  private EncryptedString encryptedQrCode;
   @Nullable
   private Short boostCooldownSeconds;
   @NotNull
@@ -110,11 +110,11 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     return name;
   }
 
-  public PasswordHash getPasswordHash() {
+  public HashedString getPasswordHash() {
     return passwordHash;
   }
 
-  public EncryptedQrCode getEncryptedQrCode() {
+  public EncryptedString getEncryptedQrCode() {
     return encryptedQrCode;
   }
 
@@ -159,7 +159,7 @@ public class Room extends AbstractAggregateRoot<RoomId> {
   }
 
   public CustomResult<Void, DomainError> joinRoomPassword(UserId joinerId, String passwordValue,
-      PasswordHasher hasher) {
+      StringHasher hasher) {
     if (isUserBanned(joinerId)) {
       return CustomResult.failure(RoomErrors.USER_BANNED);
     }
@@ -173,7 +173,7 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     return CustomResult.successNoData();
   }
 
-  private Room(RoomId id, String name, PasswordHash passwordHash, EncryptedQrCode encryptedQrCode,
+  private Room(RoomId id, String name, HashedString passwordHash, EncryptedString encryptedQrCode,
       @Nullable Short boostCooldownSeconds, Instant createdAtUtc, int lifespanSeconds,
       Set<EnqueuedSong> enqueuedSongs, Set<RoomsMembersMetadata> members, Set<UserId> bannedUsers,
       @Nullable ScheduledSong scheduledSong, @Nullable DefaultPlaylist defaultPlaylist) {
@@ -191,8 +191,8 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     this.defaultPlaylist = defaultPlaylist;
   }
 
-  public static CustomResult<Room, DomainError> create(String name, PasswordHash passwordHash,
-      EncryptedQrCode encryptedQrCode,
+  public static CustomResult<Room, DomainError> create(String name, HashedString passwordHash,
+      EncryptedString encryptedQrCode,
       UserId hostId, Instant currentTimeUtc) {
     if (name == null || name.trim().length() < MIN_ROOM_NAME_LENGTH) {
       return CustomResult.failure(RoomErrors.ROOM_NAME_TOO_SHORT);

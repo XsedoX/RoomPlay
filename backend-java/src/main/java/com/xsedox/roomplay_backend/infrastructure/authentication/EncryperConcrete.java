@@ -8,14 +8,15 @@ import org.springframework.security.crypto.encrypt.AesGcmBytesEncryptor;
 import org.springframework.security.crypto.keygen.KeyGenerators;
 import org.springframework.stereotype.Service;
 
-import com.xsedox.roomplay_backend.domain.shared.contracts.Encrypter;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.encypted_strings.EncryptedString;
 import com.xsedox.roomplay_backend.infrastructure.config.SecurityProperties;
 
 /**
  * TokenEncryperConcrete
  */
 @Service
-public final class EncryperConcrete implements Encrypter {
+public final class EncryperConcrete implements StringEncrypter {
   private final AesGcmBytesEncryptor textEncryptor;
 
   public EncryperConcrete(SecurityProperties securityProperties) {
@@ -24,14 +25,15 @@ public final class EncryperConcrete implements Encrypter {
   }
 
   @Override
-  public String encrypt(String token) {
+  public EncryptedString encrypt(String token) {
     byte[] encryptedBytes = textEncryptor.encrypt(token.getBytes(StandardCharsets.UTF_8));
-    return new String(Hex.encode(encryptedBytes));
+    var string = new String(Hex.encode(encryptedBytes));
+    return new EncryptedString(string);
   }
 
   @Override
-  public String decrypt(String token) {
-    byte[] encryptedBytes = Hex.decode(token);
+  public String decrypt(EncryptedString token) {
+    byte[] encryptedBytes = Hex.decode(token.value());
     byte[] decryptedBytes = textEncryptor.decrypt(encryptedBytes);
     return new String(decryptedBytes, StandardCharsets.UTF_8);
   }

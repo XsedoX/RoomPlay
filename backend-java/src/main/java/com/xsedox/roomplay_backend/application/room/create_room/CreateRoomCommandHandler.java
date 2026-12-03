@@ -9,12 +9,12 @@ import com.xsedox.roomplay_backend.application.contracts.messaging.CommandHandle
 import com.xsedox.roomplay_backend.application.errors.ApplicationError;
 import com.xsedox.roomplay_backend.domain.rooms.Room;
 import com.xsedox.roomplay_backend.domain.rooms.RoomId;
-import com.xsedox.roomplay_backend.domain.rooms.password_hashes.PasswordHash;
-import com.xsedox.roomplay_backend.domain.rooms.qr_codes.EncryptedQrCode;
 import com.xsedox.roomplay_backend.domain.shared.DomainError;
-import com.xsedox.roomplay_backend.domain.shared.contracts.Encrypter;
-import com.xsedox.roomplay_backend.domain.shared.contracts.PasswordHasher;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringHasher;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.encypted_strings.EncryptedString;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.hashed_strings.HashedString;
 
 /**
  * CreateRoomCommandHandler
@@ -24,11 +24,12 @@ import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 public final class CreateRoomCommandHandler implements CommandHandler<CreateRoomCommand, RoomId> {
   private final RoomRepository roomRepository;
   private final UserRepository userRepository;
-  private final PasswordHasher passwordHasher;
-  private final Encrypter encrypter;
+  private final StringHasher passwordHasher;
+  private final StringEncrypter encrypter;
   private final Clock clock;
 
-  public CreateRoomCommandHandler(RoomRepository roomRepository, Encrypter encrypter, PasswordHasher passwordHasher,
+  public CreateRoomCommandHandler(RoomRepository roomRepository, StringEncrypter encrypter,
+      StringHasher passwordHasher,
       Clock clock, UserRepository userRepository) {
     this.roomRepository = roomRepository;
     this.userRepository = userRepository;
@@ -46,14 +47,15 @@ public final class CreateRoomCommandHandler implements CommandHandler<CreateRoom
       return CustomResult.failure(ApplicationError.userNotAllowedError("CreateRoomCommandHandler"));
     }
 
-    CustomResult<EncryptedQrCode, DomainError> encryptedQrCodeResult = EncryptedQrCode.create(this.encrypter);
+    var randomString = encrypter.generateRandomString();
+    CustomResult<EncryptedString, DomainError> encryptedQrCodeResult = EncryptedString.create(randomString, encrypter);
     if (encryptedQrCodeResult.isFailure()) {
       return CustomResult.failure(
           ApplicationError.fromDomainError("CreateRoomCommandHandler", encryptedQrCodeResult.getError()));
     }
     var encryptedQrCode = encryptedQrCodeResult.getData();
 
-    var passwordHashResult = PasswordHash.create(request.roomPassword(), passwordHasher);
+    var passwordHashResult = HashedString.create(request.roomPassword(), passwordHasher);
     if (passwordHashResult.isFailure()) {
       return CustomResult.failure(
           ApplicationError.fromDomainError("CreateRoomCommandHandler", passwordHashResult.getError()));

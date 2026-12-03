@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.xsedox.roomplay_backend.application.contracts.RoomRepository;
-import com.xsedox.roomplay_backend.domain.shared.contracts.Encrypter;
+import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
 import com.xsedox.roomplay_backend.infrastructure.persistance.testdata.ExternalCredentialsTestDataFactory;
 import com.xsedox.roomplay_backend.infrastructure.persistance.testdata.RoomTestDataFactory;
 import com.xsedox.roomplay_backend.infrastructure.persistance.testdata.UserTestDataFactory;
@@ -26,7 +26,7 @@ public class RoomRepositoryImplTest {
   RoomRepository roomRepository;
   TestEntityManager entityManager;
   @MockitoBean
-  Encrypter encrypter;
+  StringEncrypter encrypter;
 
   @Autowired
   public RoomRepositoryImplTest(RoomRepository roomRepository, TestEntityManager entityManager) {
@@ -39,7 +39,7 @@ public class RoomRepositoryImplTest {
     var user = UserTestDataFactory.createUser();
     var room = RoomTestDataFactory.createRoom(user.getId());
     var externalCredentials = ExternalCredentialsTestDataFactory.createExternalCredentials(user.getId());
-    Mockito.when(encrypter.decrypt(room.getEncryptedQrCode().value()))
+    Mockito.when(encrypter.decrypt(room.getEncryptedQrCode()))
         .thenReturn(RoomTestDataFactory.createEncryptedQrCode().value());
     persistFlushClear(user);
     persistFlushClear(externalCredentials);
