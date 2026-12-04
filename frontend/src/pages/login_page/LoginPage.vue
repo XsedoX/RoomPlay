@@ -11,12 +11,7 @@ const isLoading = shallowRef(false);
 
 async function login() {
   if (!userStore.user) {
-    isLoading.value = true;
-    const response = await AuthenticationRepository.loginWithGoogle();
-    isLoading.value = false;
-    if (response.isSuccess && response.data) {
-      globalThis.location.assign(response.data);
-    }
+    AuthenticationRepository.loginWithGoogle();
   } else {
     await router.replace({ name: 'MainMenuPage' });
   }

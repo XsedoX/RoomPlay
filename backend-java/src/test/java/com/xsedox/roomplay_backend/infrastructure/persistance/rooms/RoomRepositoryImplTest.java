@@ -36,6 +36,7 @@ public class RoomRepositoryImplTest {
 
   @Test
   void findRoomInfoHeaderByUserId_returnsEmptySongs_whenRoomHasNoSongs() {
+    // Arrange
     var user = UserTestDataFactory.createUser();
     var room = RoomTestDataFactory.createRoom(user.getId());
     var externalCredentials = ExternalCredentialsTestDataFactory.createExternalCredentials(user.getId());
@@ -44,11 +45,13 @@ public class RoomRepositoryImplTest {
     persistFlushClear(user);
     persistFlushClear(externalCredentials);
     persistFlushClear(room);
+    // Act
     var result = roomRepository.findRoomInfoHeaderByUserId(user.getId());
+    // Assert
     assertTrue(result.isPresent());
     var actual = result.get();
-
     assertEquals(room.getName(), actual.name());
+    assertTrue(actual.songs().isEmpty());
   }
 
   private <E> void persistFlushClear(E entity) {
@@ -56,5 +59,4 @@ public class RoomRepositoryImplTest {
     entityManager.flush();
     entityManager.clear();
   }
-
 }

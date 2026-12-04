@@ -13,6 +13,7 @@ import org.testcontainers.utility.DockerImageName;
 public class TestcontainersRedisConfiguration {
   @Bean
   @ServiceConnection(name = "redis")
+  @SuppressWarnings("resource") // lifecycle is managed by Spring
   public GenericContainer<?> redisContainer() {
     return new GenericContainer<>(DockerImageName.parse("redis:latest")).withExposedPorts(6379);
   }

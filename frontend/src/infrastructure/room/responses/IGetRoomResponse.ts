@@ -1,10 +1,16 @@
+import type { TMusicProvider } from '@/shared/TMusicProvider';
+import type { TSongState } from '../TSongState';
+import type { TVoteStatus } from '../TVoteStatus';
+import type { TUserRole } from '@/infrastructure/user/TUserRole';
+
 export interface IGetRoomResponse {
   name: string;
   boostData: IGetRoomBoostData | null;
-  qrCode: string;
-  userRole: string;
   songs: IGetRoomSongListResponse[];
+  qrCode: string;
   playingSong: IGetRoomPlayingSongResponse | null;
+  userRole: TUserRole;
+  musicProvider: TMusicProvider;
 }
 export interface IGetRoomSongListResponse {
   title: string;
@@ -13,8 +19,8 @@ export interface IGetRoomSongListResponse {
   votes: number;
   albumCoverUrl: string;
   id: string;
-  state: string;
-  voteStatus: string;
+  state: TSongState;
+  voteStatus: TVoteStatus;
 }
 export interface IGetRoomPlayingSongResponse {
   title: string;

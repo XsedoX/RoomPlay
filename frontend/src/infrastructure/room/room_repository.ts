@@ -25,12 +25,12 @@ import type { ISongListRoomStoreModel } from './ISongListRoomStoreModel';
 import { ApiError } from '../utils/ApiError';
 
 const URLS = {
-  createRoom: '/room',
-  getRoom: '/room',
-  leaveRoom: '/room',
-  getUserRoomMembership: '/room/membership',
-  joinRoom: '/room/join/password',
-  upgradeToWebSocket: '/room/ws/upgrade',
+  createRoom: '/rooms/create',
+  getRoom: '/rooms/mine',
+  leaveRoom: '/rooms/leave',
+  getUserRoomMembership: '/rooms/membership',
+  joinRoom: '/rooms/join-password',
+  upgradeToWebSocket: '/rooms/ws/upgrade',
   webSocketTicket: '/room/ws/ticket',
 };
 
@@ -88,7 +88,7 @@ export const RoomRepository = {
               isSuccess: false,
             };
           default:
-            notificationStore.showSnackbar(error.problemDetails.description, TSnackbarColor.ERROR);
+            notificationStore.showSnackbar(error.problemDetails.title, TSnackbarColor.ERROR);
             return {
               isSuccess: false,
             };

@@ -1,8 +1,5 @@
-import axios, { type AxiosInstance } from 'axios';
-import { useUserStore } from '@/stores/user_store.ts';
+import axios, { type AxiosInstance, type CreateAxiosDefaults } from 'axios';
 import { PlatformDiscoverer } from '@/infrastructure/utils/platform_discoverer.ts';
-import router from '@/router';
-import { AuthenticationRepository } from '../authentication/authentication_repository';
 import type { IApiProblemDetailsResponse } from './IApiResponse';
 import { ApiError } from './ApiError';
 import { useNotificationStore } from '@/stores/notification_store';
@@ -14,7 +11,7 @@ declare module 'axios' {
     silent?: boolean;
   }
 }
-const axiosParams = {
+const axiosParams: CreateAxiosDefaults = {
   baseURL: import.meta.env['VITE_API_BASE_URL'],
   headers: {
     Accept: 'application/json',
@@ -23,6 +20,7 @@ const axiosParams = {
   },
   timeout: 10000,
   withCredentials: true,
+  withXSRFToken: true,
 };
 
 function normalize(error: unknown): ApiError {
@@ -64,59 +62,15 @@ const api = (axiosInstance: AxiosInstance) => {
         throw normalize(error);
       }
     },
-    put: async <T>(url: string, config = {}) => {
+    put: async <T>(url: string, body?: unknown, config = {}) => {
       try {
-        return await axiosInstance.put<T>(url, config);
+        return await axiosInstance.put<T>(url, body, config);
       } catch (error) {
         throw normalize(error);
       }
     },
   };
 };
-async function forceLogout() {
-  const userStore = useUserStore();
-  await userStore.logout();
-  await router.replace({ name: 'LoginPage' });
-}
-
-function createRefreshTokenInterceptor() {
-  const interceptor = api_client.interceptors.response.use(
-    (response) => response,
-    async (error) => {
-      const originalRequest = error.config;
-      if (error.response?.status !== 401 || originalRequest._retry) {
-        return Promise.reject(error);
-      }
-      if (error.response?.status === 401 && error.response?.data) {
-        const problemDetails = error.response.data as IApiProblemDetailsResponse;
-        if (
-          problemDetails.type ===
-          'ExternalAuthenticationService.RefreshAccessTokenWithExternalProvider.RefreshTokenExpired'
-        ) {
-          await forceLogout();
-          return Promise.reject(error);
-        }
-      }
-      originalRequest._retry = true;
-      api_client.interceptors.response.eject(interceptor);
-
-      try {
-        const response = await AuthenticationRepository.refreshToken();
-        if (!response.isSuccess) {
-          await forceLogout();
-          return Promise.reject(error);
-        }
-        return api_client(originalRequest);
-      } catch (error) {
-        return Promise.reject(error);
-      } finally {
-        createRefreshTokenInterceptor();
-      }
-    },
-  );
-}
-
-createRefreshTokenInterceptor();
 
 api_client.interceptors.response.use(
   (response) => response,

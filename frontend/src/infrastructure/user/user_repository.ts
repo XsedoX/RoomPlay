@@ -4,7 +4,7 @@ import type { IRepositoryResponse } from '../utils/IRepositoryResponse';
 import type { IApiSuccessResponse } from '../utils/IApiResponse';
 
 const URLS = {
-  getUserData: '/user',
+  getUserData: '/users/me',
 };
 
 export const UserRepository = {
