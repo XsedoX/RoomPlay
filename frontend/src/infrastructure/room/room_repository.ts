@@ -28,7 +28,7 @@ const URLS = {
   createRoom: '/rooms/create',
   getRoom: '/rooms/mine',
   leaveRoom: '/rooms/leave',
-  getUserRoomMembership: '/rooms/membership',
+  getUserRoomMembership: '/rooms/am-i-in-room',
   joinRoom: '/rooms/join-password',
   upgradeToWebSocket: '/rooms/ws/upgrade',
   webSocketTicket: '/room/ws/ticket',

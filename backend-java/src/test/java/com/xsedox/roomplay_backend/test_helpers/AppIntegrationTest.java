@@ -7,6 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 
 import com.xsedox.roomplay_backend.TestcontainersPostgresConfiguration;
@@ -20,6 +21,7 @@ import com.xsedox.roomplay_backend.TestcontainersRedisConfiguration;
 @Documented
 @SpringBootTest
 @Import({ TestcontainersPostgresConfiguration.class, TestcontainersRedisConfiguration.class })
+@AutoConfigureMockMvc
 public @interface AppIntegrationTest {
 
 }

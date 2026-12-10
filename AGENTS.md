@@ -5,16 +5,16 @@ This file provides architectural context, strict coding rules, and project conve
 ## 1. Project Context
 
 - **Project Name:** RoomPlay
-- **Repository Structure:** Monorepo containing a `/backend` (Go) and `/frontend` (Vue.js/TypeScript).
+- **Repository Structure:** Monorepo containing a `/backend-java` (Java) and `/frontend` (Vue.js/TypeScript).
 - **Domain:** A real-time room/music playing application featuring rooms, song queues, enqueued songs, default playlists, user voting, and host device management.
 
 ## 2. Tech Stack
 
-### Backend (Go)
+### Backend (Java)
 
-- **Language:** Go
+- **Language:** Java
 - **Architecture:** Clean Architecture / Domain-Driven Design (DDD) with CQRS
-- **Database:** PostgreSQL (with raw SQL initialization scripts)
+- **Database:** PostgreSQL (with raw SQL initialization scripts), Redis for songs caching and session management
 - **API:** REST with Swagger/OpenAPI documentation
 
 ### Frontend (Vue.js)
@@ -29,23 +29,23 @@ This file provides architectural context, strict coding rules, and project conve
 
 ---
 
-## 3. Backend Guidelines (Go)
+## 3. Backend Guidelines (Java)
 
 ### Architecture & Directory Structure
 
 The backend strictly follows Clean Architecture. Dependencies point INWARD.
 
-- `/backend/domain`: Core entities, aggregates, and value objects (e.g., `room`, `enqueued_song`, `user`). **Rule:** NO external dependencies or framework imports here.
-- `/backend/application`: Use cases structured using **CQRS**. Contains Commands, Queries, and their respective Handlers. Contains interface contracts (`*_contracts/`).
-- `/backend/infrastructure`: Implementations of application contracts (e.g., Repositories, DAOs, external Google OIDC services, caching).
-- `/backend/presentation`: API controllers, custom middlewares (CORS, JWT cookies), and HTTP response formatting.
+- `/backend-java/domain`: Core entities, aggregates, and value objects (e.g., `room`, `enqueued_song`, `user`). **Rule:** NO external dependencies or framework imports here.
+- `/backend-java/application`: Use cases structured using **CQRS**. Contains Commands, Queries, and their respective Handlers. Contains interface contracts (`contracts/`).
+- `/backend-java/infrastructure`: Implementations of application contracts (e.g., Repositories, DAOs, external Google OIDC services, caching).
+- `/backend-java/presentation`: API controllers, custom middlewares (CORS, JWT cookies), and HTTP response formatting.
 
 ### Coding Rules
 
 - **CQRS Pattern:** Every new feature must be split into a Command (for mutations) or a Query (for reads) and placed in the appropriate `application/<feature>` folder.
-- **Error Handling:** Use custom domain errors (e.g., `domain_errors/validation_domain_error`) rather than generic Go errors.
-- **Database Access:** Repositories handle aggregations, DAOs handle raw data queries. Always use the provided Unit of Work (`i_unit_of_work`) for transactional safety.
-- **Testing:** Write unit tests for all Command/Query handlers (e.g., `*_test.go`). Use the established mocks in `backend/test_helpers/integration_tests/` for external dependencies.
+- **Error Handling:** Use custom domain errors (e.g., `shared/DomainError.java`) rather than generic Java errors.
+- **Database Access:** Repositories handle aggregations, DAOs handle raw data queries.
+- **Testing:** Write unit tests for all Command/Query handlers (e.g., `*Test.java`).
 
 ---
 
@@ -77,12 +77,10 @@ When writing or modifying code autonomously, always run the relevant verificatio
 - Run Unit Tests: `bun run test:unit`
 - Run E2E Tests: `bun run test:e2e`
 
-**Backend Commands (run inside `/backend`):**
+**Backend Commands (run inside `/backend-java`):**
 
-- Run Tests: `go test ./...`
-- Run formatting: `go fmt ./...`
+- Run Tests: `./gradlew test`
 
 **Environment Management:**
 
 - Docker Compose is available at the root (`docker-compose.yml`) for spinning up necessary external services like the PostgreSQL database\*.
-- Do not change the code unless told to do so. Always show code snippets/fragments in chat instead of making changes directly to the codebase.

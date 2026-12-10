@@ -16,6 +16,7 @@ import com.xsedox.roomplay_backend.application.room.create_room.CreateRoomComman
 import com.xsedox.roomplay_backend.application.room.get_room.GetRoomQuery;
 import com.xsedox.roomplay_backend.application.room.get_room.GetRoomQueryResponse;
 import com.xsedox.roomplay_backend.application.room.get_users_room_id.GetUsersRoomIdQuery;
+import com.xsedox.roomplay_backend.application.room.is_user_in_room.IsUserInRoomQuery;
 import com.xsedox.roomplay_backend.application.room.join_room_password.JoinRoomPasswordCommand;
 import com.xsedox.roomplay_backend.domain.rooms.RoomId;
 import com.xsedox.roomplay_backend.infrastructure.authentication.RoomPlayPrincipal;
@@ -54,6 +55,16 @@ public class RoomController {
     var result = requestDispatcher.dispatch(new GetUsersRoomIdQuery(principal.getUserId()));
     var response = result
         .orElseThrowOnError(err -> new ApplicationErrorException(err, "RoomController.getCurrentUserRoomId"));
+    return ResponseEntity.ok(new SuccessApiResponse<>(response));
+  }
+
+  @GetMapping("/rooms/am-i-in-room")
+  public ResponseEntity<SuccessApiResponse<Boolean>> amIInRoom(
+      @AuthenticationPrincipal RoomPlayPrincipal principal) {
+
+    var result = requestDispatcher.dispatch(new IsUserInRoomQuery(principal.getUserId()));
+    var response = result
+        .orElseThrowOnError(err -> new ApplicationErrorException(err, "RoomController.amIInRoom"));
     return ResponseEntity.ok(new SuccessApiResponse<>(response));
   }
 

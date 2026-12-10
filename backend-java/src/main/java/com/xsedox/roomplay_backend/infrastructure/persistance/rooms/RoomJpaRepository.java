@@ -75,7 +75,7 @@ public interface RoomJpaRepository extends JpaRepository<Room, RoomId> {
               join r.enqueuedSongs es
               left join es.votes currentUserVote on currentUserVote.votedBy = currentUser.userId
               left join User addedBy on addedBy.id = es.addedByUserId
-              order by es.addedAtUtc desc
+              order by es.addedAtUtc asc
                   """)
   List<RoomListSongDto> findRoomListSongDtoByUserId(
       @Param("userId") UserId userId,
@@ -114,5 +114,7 @@ public interface RoomJpaRepository extends JpaRepository<Room, RoomId> {
   default Optional<PlayingSongDto> findPlayingSongDtoById(RoomId roomId) {
     return findSongDtoByIdAndState(roomId, EnqueuedSongState.PLAYING);
   }
+
+  boolean existsByMembers_UserId(UserId userId);
 
 }

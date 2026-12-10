@@ -3,6 +3,7 @@ package com.xsedox.roomplay_backend.presentation.controllers.user;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,6 +34,11 @@ public class UserController {
     var queryResponse = queryResult
         .orElseThrowOnError(error -> new ApplicationErrorException(error, "UserController.getUser"));
     return ResponseEntity.ok(new SuccessApiResponse<>(queryResponse));
+  }
+
+  @GetMapping("/users/csrf")
+  public ResponseEntity<SuccessApiResponse<CsrfToken>> getCsrfToken(CsrfToken csrfToken) {
+    return ResponseEntity.ok(new SuccessApiResponse<>(csrfToken));
   }
 
 }

@@ -1,6 +1,6 @@
-import api_client from '@/infrastructure/utils/api_client.ts';
 import type { IRepositoryResponse } from '../utils/IRepositoryResponse';
 import type { IApiSuccessResponse } from '../utils/IApiResponse';
+import api_client from '../utils/api_client';
 
 const URLS = {
   logout: '/logout',
@@ -9,17 +9,17 @@ const URLS = {
 
 export const AuthenticationRepository = {
   logout: async (): Promise<IRepositoryResponse> => {
-    return await api_client
-      .post<IApiSuccessResponse>(URLS.logout)
-      .then(() => ({
+    try {
+      await api_client.post<IApiSuccessResponse>(URLS.logout);
+      return {
         isSuccess: true,
         data: undefined,
-      }))
-      .catch(() => {
-        return {
-          isSuccess: false,
-        };
-      });
+      };
+    } catch {
+      return {
+        isSuccess: false,
+      };
+    }
   },
   loginWithGoogle: (): void => {
     globalThis.location.assign(URLS.loginGoogle);

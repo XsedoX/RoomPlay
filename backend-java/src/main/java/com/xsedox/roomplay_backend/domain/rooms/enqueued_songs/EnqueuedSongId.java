@@ -14,4 +14,9 @@ public record EnqueuedSongId(UUID value) implements ConcreteId {
   public static EnqueuedSongId create() {
     return new EnqueuedSongId(UUID.randomUUID());
   }
+
+  @Override
+  public String toString() {
+    return value.toString();
+  }
 }

@@ -104,7 +104,7 @@ public class Room extends AbstractAggregateRoot<RoomId> {
   })
   private DefaultPlaylist defaultPlaylist;
 
-  private static int DEFAULT_LIFESPAN_SECONDS = 60 * 60 * 24; // NOTE: Default lifespan is 24 hours;
+  private static final int DEFAULT_LIFESPAN_SECONDS = 60 * 60 * 24; // NOTE: Default lifespan is 24 hours;
 
   public String getName() {
     return name;

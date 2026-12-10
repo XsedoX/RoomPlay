@@ -23,14 +23,18 @@ import com.xsedox.roomplay_backend.application.room.get_room.RoomListSongDto;
 import com.xsedox.roomplay_backend.domain.rooms.RoomId;
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.enqueued_song_states.EnqueuedSongState;
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.vote_statuses.VoteStatus;
+import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.votes_metadata.VoteMetadata;
+import com.xsedox.roomplay_backend.domain.rooms.rooms_members_metadata.RoomsMembersMetadata;
 import com.xsedox.roomplay_backend.domain.rooms.user_roles.UserRole;
 import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
 import com.xsedox.roomplay_backend.domain.shared.value_objects.music_providers.MusicProvider;
 import com.xsedox.roomplay_backend.domain.users.UserId;
-import com.xsedox.roomplay_backend.infrastructure.persistance.testdata.ExternalCredentialsTestDataFactory;
-import com.xsedox.roomplay_backend.infrastructure.persistance.testdata.RoomTestDataFactory;
-import com.xsedox.roomplay_backend.infrastructure.persistance.testdata.UserTestDataFactory;
 import com.xsedox.roomplay_backend.test_helpers.JpaIntegrationTest;
+import com.xsedox.roomplay_backend.testdata.builders.ExternalCredentialsTestDataBuilder;
+import com.xsedox.roomplay_backend.testdata.builders.RoomTestDataBuilder;
+import com.xsedox.roomplay_backend.testdata.builders.RoomTestDataBuilder.EnqueuedSongTestDataBuilder;
+import com.xsedox.roomplay_backend.testdata.builders.SongDataTestDataBuilder;
+import com.xsedox.roomplay_backend.testdata.builders.UserTestDataBuilder;
 
 /**
  * RoomRepositoryImplTest
@@ -52,11 +56,11 @@ public class RoomRepositoryImplTest {
   @Test
   void findRoomInfoHeaderByUserId_returnsEmptySongs_whenRoomHasNoSongs() {
     // Arrange
-    var user = UserTestDataFactory.createUser();
-    var room = RoomTestDataFactory.createRoom(user.getId());
-    var externalCredentials = ExternalCredentialsTestDataFactory.createExternalCredentials(user.getId());
+    var user = UserTestDataBuilder.user().build();
+    var room = RoomTestDataBuilder.room().withHostId(user.getId()).build();
+    var externalCredentials = ExternalCredentialsTestDataBuilder.externalCredentials().withUserId(user.getId()).build();
     Mockito.when(encrypter.decrypt(room.getEncryptedQrCode()))
-        .thenReturn(RoomTestDataFactory.createEncryptedQrCode().value());
+        .thenReturn(room.getEncryptedQrCode().value());
     persistFlushClear(user);
     persistFlushClear(externalCredentials);
     persistFlushClear(room);
@@ -67,65 +71,69 @@ public class RoomRepositoryImplTest {
     var actual = result.get();
     assertEquals(room.getName(), actual.name());
     assertTrue(actual.songs().isEmpty());
-    assertEquals(RoomTestDataFactory.createEncryptedQrCode().value(), actual.qrCode());
+    assertEquals(room.getEncryptedQrCode().value(), actual.qrCode());
     assertNull(actual.boostData());
     assertNull(actual.playingSong());
     assertEquals(UserRole.HOST, actual.userRole());
-    assertEquals(MusicProvider.SPOTIFY, actual.musicProvider());
+    assertEquals(externalCredentials.getMusicProvider(), actual.musicProvider());
     Mockito.verify(encrypter).decrypt(room.getEncryptedQrCode());
   }
 
   @Test
   void findRoomInfoHeaderByUserId_returnsMemberViewWithSongsVotesAndPlayingSong() {
-    var host = UserTestDataFactory.createUser();
-    var member = UserTestDataFactory.createUser();
-    var otherHost = UserTestDataFactory.createUser();
+    var host = UserTestDataBuilder
+        .user()
+        .build();
+    var member = UserTestDataBuilder.user().build();
     var addedAt = Instant.parse("2026-01-01T10:00:00Z");
     var startedAt = addedAt.plusSeconds(60);
     var boostUsedAt = addedAt.plusSeconds(120);
-    var playing = RoomTestDataFactory.createEnqueuedSong(host.getId(), "Playing", addedAt,
-        EnqueuedSongState.PLAYING, startedAt, Set.of(
-            RoomTestDataFactory.createVote(host.getId(), VoteStatus.DOWNVOTED),
-            RoomTestDataFactory.createVote(member.getId(), VoteStatus.UPVOTED)));
-    var queued = RoomTestDataFactory.createEnqueuedSong(member.getId(), "Queued", addedAt.plusSeconds(30),
-        EnqueuedSongState.ENQUEUED, null, Set.of(
-            RoomTestDataFactory.createVote(host.getId(), VoteStatus.UPVOTED)));
-    var room = RoomTestDataFactory.createRoom(host.getId(),
-        Set.of(RoomTestDataFactory.createMember(member.getId(), UserRole.MEMBER, boostUsedAt)),
-        Set.of(playing, queued), (short) 90);
-    var otherSong = RoomTestDataFactory.createEnqueuedSong(otherHost.getId(), "Other room", addedAt,
-        EnqueuedSongState.ENQUEUED, null, Set.of());
-    var otherRoom = RoomTestDataFactory.createRoom(otherHost.getId(), Set.of(), Set.of(otherSong), null);
+    var playing = EnqueuedSongTestDataBuilder.enqueuedSong()
+        .withSongData(SongDataTestDataBuilder.songData().withTitle("Playing").build())
+        .withAddedBy(host.getId()).withAddedAt(addedAt).withState(EnqueuedSongState.PLAYING)
+        .withStartedAt(startedAt).withVotes(Set.of(
+            VoteMetadata.create(host.getId(), VoteStatus.DOWNVOTED).getData(),
+            VoteMetadata.create(member.getId(), VoteStatus.UPVOTED).getData()))
+        .build();
+    var queued = EnqueuedSongTestDataBuilder.enqueuedSong()
+        .withSongData(SongDataTestDataBuilder.songData().withTitle("Queued").build())
+        .withAddedBy(member.getId()).withAddedAt(addedAt.plusSeconds(30)).withState(EnqueuedSongState.ENQUEUED)
+        .withStartedAt(null).withVotes(Set.of(VoteMetadata.create(host.getId(), VoteStatus.UPVOTED).getData())).build();
+    var room = RoomTestDataBuilder.room().withHostId(host.getId())
+        .withAdditionalMembers(
+            Set.of(RoomsMembersMetadata.create(member.getId(), UserRole.MEMBER, boostUsedAt).getData()))
+        .withEnqueuedSongs(Set.of(playing, queued)).withBoostCooldownSeconds((short) 90).build();
+    var externalCredentials = ExternalCredentialsTestDataBuilder.externalCredentials().withUserId(host.getId())
+        .withMusicProvider(MusicProvider.YOUTUBE).build();
     Mockito.when(encrypter.decrypt(room.getEncryptedQrCode())).thenReturn("decrypted-qr");
     persistFlushClear(host);
     persistFlushClear(member);
-    persistFlushClear(otherHost);
-    persistFlushClear(ExternalCredentialsTestDataFactory.createExternalCredentials(host.getId()));
+    persistFlushClear(externalCredentials);
     persistFlushClear(room);
-    persistFlushClear(otherRoom);
 
     var actual = roomRepository.findRoomInfoHeaderByUserId(member.getId()).orElseThrow();
 
     assertEquals(room.getName(), actual.name());
     assertEquals("decrypted-qr", actual.qrCode());
     assertEquals(UserRole.MEMBER, actual.userRole());
-    assertEquals(MusicProvider.SPOTIFY, actual.musicProvider());
+    assertEquals(MusicProvider.YOUTUBE, actual.musicProvider());
     assertEquals(new BoostDataDto(boostUsedAt, (short) 90), actual.boostData());
     assertEquals(new PlayingSongDto("Playing", "Test Artist", startedAt, 180), actual.playingSong());
     assertEquals(List.of(
-        new RoomListSongDto("Queued", "Test Artist", "Test User", 1L,
-            queued.getSongData().albumCoverUrl(), queued.getId(), EnqueuedSongState.ENQUEUED,
-            VoteStatus.NOT_VOTED, addedAt.plusSeconds(30)),
         new RoomListSongDto("Playing", "Test Artist", "Test User", 0L,
             playing.getSongData().albumCoverUrl(), playing.getId(), EnqueuedSongState.PLAYING,
-            VoteStatus.UPVOTED, addedAt)), actual.songs());
+            VoteStatus.UPVOTED, addedAt),
+        new RoomListSongDto("Queued", "Test Artist", "Test User", 1L,
+            queued.getSongData().albumCoverUrl(), queued.getId(), EnqueuedSongState.ENQUEUED,
+            VoteStatus.NOT_VOTED, addedAt.plusSeconds(30))),
+        actual.songs());
     assertEquals(room.getId(), roomRepository.findIdByUserId(member.getId()).orElseThrow());
   }
 
   @Test
   void findRoomInfoHeaderByUserId_returnsEmptyForNonMemberOrMissingHostCredentials() {
-    var host = UserTestDataFactory.createUser();
-    var room = RoomTestDataFactory.createRoom(host.getId());
+    var host = UserTestDataBuilder.user().build();
+    var room = RoomTestDataBuilder.room().withHostId(host.getId()).build();
     persistFlushClear(host);
     persistFlushClear(room);
 
@@ -138,10 +146,12 @@ public class RoomRepositoryImplTest {
 
   @Test
   void saveFindAndDelete_persistRoomAggregate() {
-    var host = UserTestDataFactory.createUser();
-    var song = RoomTestDataFactory.createEnqueuedSong(host.getId(), "Saved song",
-        Instant.parse("2026-01-01T10:00:00Z"), EnqueuedSongState.ENQUEUED, null, Set.of());
-    var room = RoomTestDataFactory.createRoom(host.getId(), Set.of(), Set.of(song), null);
+    var host = UserTestDataBuilder.user().build();
+    var song = EnqueuedSongTestDataBuilder.enqueuedSong()
+        .withSongData(SongDataTestDataBuilder.songData().withTitle("Saved song").build())
+        .withAddedBy(host.getId()).withAddedAt(Instant.parse("2026-01-01T10:00:00Z"))
+        .withState(EnqueuedSongState.ENQUEUED).withStartedAt(null).withVotes(Set.of()).build();
+    var room = RoomTestDataBuilder.room().withHostId(host.getId()).withEnqueuedSongs(Set.of(song)).build();
     persistFlushClear(host);
 
     roomRepository.save(room);

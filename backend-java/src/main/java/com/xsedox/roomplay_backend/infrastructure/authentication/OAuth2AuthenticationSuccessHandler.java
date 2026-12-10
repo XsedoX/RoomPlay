@@ -3,6 +3,7 @@ package com.xsedox.roomplay_backend.infrastructure.authentication;
 import static com.xsedox.roomplay_backend.infrastructure.CookieNames.ROOMPLAY_DEVICE_ID;
 
 import java.io.IOException;
+import java.lang.StackWalker.Option;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -106,13 +107,15 @@ public final class OAuth2AuthenticationSuccessHandler implements AuthenticationS
         deviceType = DeviceType.MOBILE;
         break;
     }
-    String deviceIdCookieString = Optional
+    Optional<String> deviceIdCookieString = Optional
         .ofNullable(WebUtils.getCookie(httpServletRequest, CookieNames.ROOMPLAY_DEVICE_ID.getName()))
-        .map(Cookie::getValue).orElse(null);
+        .map(Cookie::getValue);
     DeviceId deviceId = null;
-    try {
-      deviceId = new DeviceId(UUID.fromString(deviceIdCookieString));
-    } catch (IllegalArgumentException _) {
+    if (deviceIdCookieString.isPresent()) {
+      try {
+        deviceId = new DeviceId(UUID.fromString(deviceIdCookieString.get()));
+      } catch (IllegalArgumentException _) {
+      }
     }
     DeviceDto deviceDto = new DeviceDto(deviceId, deviceType);
     CredentialsDto credentialsDto = new CredentialsDto(googleExternalId, accessToken, refreshToken,

@@ -15,4 +15,6 @@ public interface RoomRepository extends AbstractRepository<Room, RoomId> {
   Optional<GetRoomQueryResponse> findRoomInfoHeaderByUserId(UserId userId);
 
   Optional<RoomId> findIdByUserId(UserId userId);
+
+  Boolean doesUserHaveRoom(UserId userId);
 }
