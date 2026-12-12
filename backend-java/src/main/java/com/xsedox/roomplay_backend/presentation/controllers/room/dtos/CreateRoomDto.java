@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
  * CreateRoomDto
  */
 public record CreateRoomDto(
-    @NotBlank @Size(min = Room.MIN_ROOM_NAME_LENGTH, max = Room.MIN_ROOM_NAME_LENGTH) String roomName,
+    @NotBlank @Size(min = Room.MIN_ROOM_NAME_LENGTH, max = Room.MAX_ROOM_NAME_LENGTH) String roomName,
     @RoomPassword String roomPassword,
     @RoomPassword String repeatedRoomPassword) {
 }

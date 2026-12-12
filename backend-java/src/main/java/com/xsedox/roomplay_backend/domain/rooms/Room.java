@@ -134,6 +134,18 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     return Collections.unmodifiableSet(enqueuedSongs);
   }
 
+  public Set<RoomsMembersMetadata> getMembers() {
+    return Collections.unmodifiableSet(members);
+  }
+
+  public UserId getHostId() {
+    return members.stream()
+        .filter(member -> member.userRole().equals(UserRole.HOST))
+        .findFirst()
+        .map(RoomsMembersMetadata::userId)
+        .orElseThrow(() -> new IllegalStateException("Room has no host"));
+  }
+
   public Set<UserId> getMembersIds() {
     return Collections.unmodifiableSet(members.stream().map(RoomsMembersMetadata::userId).collect(Collectors.toSet()));
   }

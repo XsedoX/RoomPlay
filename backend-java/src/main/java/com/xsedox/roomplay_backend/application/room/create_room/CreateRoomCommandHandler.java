@@ -1,5 +1,7 @@
 package com.xsedox.roomplay_backend.application.room.create_room;
 
+import java.util.Objects;
+
 import org.springframework.stereotype.Component;
 
 import com.xsedox.roomplay_backend.application.contracts.Clock;
@@ -40,7 +42,7 @@ public final class CreateRoomCommandHandler implements CommandHandler<CreateRoom
 
   @Override
   public CustomResult<RoomId, ApplicationError> handle(CreateRoomCommand request) {
-    if (request.roomPassword() != request.repeatedRoomPassword()) {
+    if (!Objects.equals(request.roomPassword(), request.repeatedRoomPassword())) {
       return CustomResult.failure(CreateRoomCommandHandlerErrors.PASSWORDS_DO_NOT_MATCH);
     }
     if (!userRepository.findUserRoleById(request.userId()).canCreateOrJoinRoom()) {
