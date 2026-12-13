@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,6 +35,7 @@ import com.xsedox.roomplay_backend.domain.shared.value_objects.hashed_strings.Ha
 import com.xsedox.roomplay_backend.domain.shared.value_objects.music_providers.MusicProvider;
 import com.xsedox.roomplay_backend.domain.users.UserId;
 import com.xsedox.roomplay_backend.presentation.controllers.room.dtos.CreateRoomDto;
+import com.xsedox.roomplay_backend.presentation.controllers.room.dtos.JoinRoomPasswordDto;
 import com.xsedox.roomplay_backend.presentation.responses.SuccessApiResponse;
 import com.xsedox.roomplay_backend.test_helpers.AppIntegrationTest;
 import com.xsedox.roomplay_backend.test_helpers.WithCustomRoomPlayPrincipal;
@@ -58,6 +60,7 @@ import tools.jackson.databind.ObjectMapper;
 @AutoConfigureMockMvc
 public class RoomControllerTest {
   static final String USER_ID = "00000000-0000-0000-0000-000000000001";
+  static final String JOINING_USER_ID = "00000000-0000-0000-0000-000000000002";
   MockMvc mockMvc;
   EntityManager entityManager;
   private ObjectMapper objectMapper;
@@ -185,6 +188,33 @@ public class RoomControllerTest {
     assertEquals(1, room.getMembersIds().size());
     assertTrue(room.getMembersIds().contains(user.getId()));
     assertEquals(user.getId(), room.getHostId());
+  }
+
+  @Test
+  @Transactional
+  @WithCustomRoomPlayPrincipal(oidcSubject = ExternalCredentialsDefaults.EXTERNAL_ID, userId = JOINING_USER_ID)
+  void joinRoomPassword() throws Exception {
+    var host = UserTestDataBuilder.user().withId(UserId.fromString(USER_ID)).build();
+    var joiningUser = UserTestDataBuilder.user().withId(UserId.fromString(JOINING_USER_ID)).build();
+    var externalCredentials = ExternalCredentialsTestDataBuilder
+        .externalCredentials()
+        .withUserId(joiningUser.getId()).build();
+    var room = RoomTestDataBuilder.room().withHostId(host.getId()).build();
+    persistFlushClear(host);
+    persistFlushClear(joiningUser);
+    persistFlushClear(externalCredentials);
+    persistFlushClear(room);
+
+    var password = "correctPassword123";
+    Mockito.when(passwordHasher.verify(password, room.getPasswordHash())).thenReturn(true);
+    var joinRoomPasswordDto = new JoinRoomPasswordDto(room.getId(), password);
+
+    mockMvc.perform(put("/rooms/join-password")
+        .with(SecurityMockMvcRequestPostProcessors.csrf())
+        .contentType("application/json")
+        .content(objectMapper.writeValueAsString(joinRoomPasswordDto)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data").value(Matchers.nullValue()));
   }
 
   private <E> void persistFlushClear(E entity) {
