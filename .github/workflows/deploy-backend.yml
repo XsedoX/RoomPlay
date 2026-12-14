@@ -9,22 +9,14 @@ on:
       - 'backend-java/**'
       - '.github/workflows/deploy-backend.yml'
 
-env:
-  PROJECT_ID: roomplay
-  SERVICE_NAME: roomplay-api
-  REGION: europe-central2
-  SERVICE_ACCOUNT: github-deployer@roomplay.iam.gserviceaccount.com
-  WIF_PROVIDER: projects/361061961111/locations/global/workloadIdentityPools/github/providers/roomplay
-
-  PUBLIC_HOST_URL: https://roomplay.vercel.app
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: Production
     defaults:
       run:
         working-directory: ./backend-java
-    
+
     permissions:
       contents: 'read'
       id-token: 'write'
@@ -36,19 +28,19 @@ jobs:
       - name: Authenticate to Google Cloud
         uses: 'google-github-actions/auth@v3'
         with:
-          workload_identity_provider: ${{ env.WIF_PROVIDER }}
-          service_account: ${{ env.SERVICE_ACCOUNT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.SERVICE_ACCOUNT }}
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
       - name: Deploy to Cloud Run
         run: |
-          gcloud run deploy ${{ env.SERVICE_NAME }} \
-            --project=${{ env.PROJECT_ID }} \
-            --region=${{ env.REGION }} \
+          gcloud run deploy ${{ vars.SERVICE_NAME }} \
+            --project=${{ vars.PROJECT_ID }} \
+            --region=${{ vars.REGION }} \
             --source=./ \
             --set-build-env-vars=GOOGLE_RUNTIME_VERSION=25 \
             --allow-unauthenticated \
             --set-secrets=CLIENT_SECRET=ROOMPLAY_GOOGLE_OIDC_CLIENT_SECRET:latest,DB_USERNAME=ROOMPLAY_DB_USERNAME:latest,DB_PASSWORD=ROOMPLAY_DB_PASSWORD:latest,REDIS_PASSWORD=ROOMPLAY_REDIS_PASSWORD:latest,REDIS_USERNAME=ROOMPLAY_REDIS_USERNAME:latest,ENCRYPTION_KEY=ROOMPLAY_DATABASE_ENCRYPTION_KEY:latest,ENCRYPTION_PASSWORD=ROOMPLAY_DATABASE_ENCRYPTION_PASSWORD:latest \
-            --set-env-vars=DB_HOST=${{ vars.DB_HOST }},REDIS_HOST=${{ vars.REDIS_HOST }},REDIS_PORT=${{ vars.REDIS_PORT }},CLIENT_ORIGIN=${{ env.PUBLIC_HOST_URL }},CLIENT_REDIRECT_URI=${{ env.PUBLIC_HOST_URL }}/signin-oidc
+            --set-env-vars=DB_HOST=${{ vars.DB_HOST }},REDIS_HOST=${{ vars.REDIS_HOST }},REDIS_PORT=${{ vars.REDIS_PORT }},CLIENT_ORIGIN=${{ vars.PUBLIC_HOST_URL }},CLIENT_REDIRECT_URI=${{ vars.PUBLIC_HOST_URL }}/signin-oidc
