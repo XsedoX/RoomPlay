@@ -47,7 +47,7 @@ const onSubmit = handleSubmit(async (values) => {
   const request: ICreateRoomRequest = {
     roomName: values.roomName,
     roomPassword: values.roomPassword,
-    repeatRoomPassword: values.repeatRoomPassword,
+    repeatedRoomPassword: values.repeatRoomPassword,
   };
   const validationErrors = await roomStore.createRoom(request);
   if (validationErrors) {

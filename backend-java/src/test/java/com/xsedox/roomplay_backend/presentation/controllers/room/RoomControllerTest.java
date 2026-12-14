@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Objects;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
