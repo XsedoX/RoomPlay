@@ -31,3 +31,16 @@ interface IApiJsonPatchOperation<T = void> {
 }
 
 export type IApiJsonPatchResponse<T = void> = IApiSuccessResponse<IApiJsonPatchOperation<T>[]>;
+
+const DEFAULT_PROBLEM_DETAILS: IApiProblemDetailsResponse = {
+  type: 'Unknown problem',
+  title: 'Unknown problem',
+  description: 'An unknown problem occurred',
+  instance: '',
+  status: 500,
+};
+
+export function toProblemDetails(error: unknown): IApiProblemDetailsResponse {
+  const data = (error as { response?: { data?: IApiProblemDetailsResponse } })?.response?.data;
+  return data ?? DEFAULT_PROBLEM_DETAILS;
+}

@@ -1,5 +1,5 @@
-cd ./backend
-go test -p 1 ./...
+cd ./backend-java
+./gradlew test
 
 cd ../frontend
 bun run format

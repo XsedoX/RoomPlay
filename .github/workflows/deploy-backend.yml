@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - 'backend/**'
+      - 'backend-java/**'
       - '.github/workflows/deploy-backend.yml'
 
 env:
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./backend
+        working-directory: ./backend-java
     
     permissions:
       contents: 'read'
@@ -39,17 +39,16 @@ jobs:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.SERVICE_ACCOUNT }}
 
-      # Install the gcloud CLI
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
-      # This is the new, simpler deploy command
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy ${{ env.SERVICE_NAME }} \
             --project=${{ env.PROJECT_ID }} \
             --region=${{ env.REGION }} \
             --source=./ \
+            --set-build-env-vars=GOOGLE_RUNTIME_VERSION=25 \
             --allow-unauthenticated \
-            --set-secrets=DATABASE_CONNECTION_STRING=ROOMPLAY_SUPABASE_DB_CONNECTION_STRING:latest,CLIENT_SECRET=ROOMPLAY_GOOGLE_OIDC_CLIENT_SECRET:latest,ENCRYPTION_KEY=ROOMPLAY_DATABASE_ENCRYPTION_KEY:latest,JWT_KEY=ROOMPLAY_JWT_KEY:latest,REDIS_CONNECTION_STRING=ROOMPLAY_REDIS_CONNECTION_STRING:latest \
-            --set-env-vars=SERVER_HOST=${{ env.PUBLIC_HOST_URL }},ENVIRONMENT=production,CLIENT_ORIGIN=${{ env.PUBLIC_HOST_URL }},CLIENT_REDIRECT_URI=${{ env.PUBLIC_HOST_URL }}
+            --set-secrets=CLIENT_SECRET=ROOMPLAY_GOOGLE_OIDC_CLIENT_SECRET:latest,DB_USERNAME=ROOMPLAY_DB_USERNAME:latest,DB_PASSWORD=ROOMPLAY_DB_PASSWORD:latest,REDIS_PASSWORD=ROOMPLAY_REDIS_PASSWORD:latest,REDIS_USERNAME=ROOMPLAY_REDIS_USERNAME:latest,ENCRYPTION_KEY=ROOMPLAY_DATABASE_ENCRYPTION_KEY:latest,ENCRYPTION_PASSWORD=ROOMPLAY_DATABASE_ENCRYPTION_PASSWORD:latest \
+            --set-env-vars=DB_HOST=${{ vars.DB_HOST }},REDIS_HOST=${{ vars.REDIS_HOST }},REDIS_PORT=${{ vars.REDIS_PORT }},CLIENT_ORIGIN=${{ env.PUBLIC_HOST_URL }},CLIENT_REDIRECT_URI=${{ env.PUBLIC_HOST_URL }}/signin-oidc
