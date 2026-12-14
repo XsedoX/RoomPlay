@@ -173,7 +173,7 @@ describe('Main Menu', () => {
     expect(roomStore.createRoom).toHaveBeenCalledExactlyOnceWith({
       roomName: 'Test Room',
       roomPassword: 'TestPassword',
-      repeatRoomPassword: 'TestPassword',
+      repeatedRoomPassword: 'TestPassword',
     });
     vi.useRealTimers();
   });
