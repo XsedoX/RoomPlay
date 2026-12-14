@@ -25,7 +25,6 @@ spring:
       port: ${REDIS_PORT:6379}
       username: ${REDIS_USERNAME:}
       password: ${REDIS_PASSWORD:}
-      username: ${REDIS_USERNAME:}
       repositories:
         enabled: false
   flyway:
