@@ -11,13 +11,16 @@ spring:
   application:
     name: roomplay-backend
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:postgres}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:postgres}?currentSchema=${DB_SCHEMA:public}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:dupa1234}
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+      properties:
+        hibernate:
+          default_schema: ${DB_SCHEMA:public}
+    show-sql: false
     open-in-view: false
   data:
     redis:
@@ -25,10 +28,13 @@ spring:
       port: ${REDIS_PORT:6379}
       username: ${REDIS_USERNAME:}
       password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: true
       repositories:
         enabled: false
   flyway:
     enabled: true
+    default-schema: ${DB_SCHEMA:public}
   security:
     oauth2:
       client:
@@ -42,6 +48,7 @@ spring:
               - email
               - https://www.googleapis.com/auth/youtube.readonly
             client-name: youtube
+            redirect-uri: ${OAUTH2_REDIRECT_URI:}/api/v1/login/oauth2/code/google
 
 application:
   security:
