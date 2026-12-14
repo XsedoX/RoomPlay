@@ -2,8 +2,6 @@ spring:
   test:
     database:
       replace: none
-  profiles:
-    default: dev
   session:
     timeout: 30d
     redis:
