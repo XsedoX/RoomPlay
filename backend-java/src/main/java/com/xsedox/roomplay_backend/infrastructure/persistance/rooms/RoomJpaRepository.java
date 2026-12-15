@@ -117,4 +117,6 @@ public interface RoomJpaRepository extends JpaRepository<Room, RoomId> {
 
   boolean existsByMembers_UserId(UserId userId);
 
+  Optional<Room> findByMembers_UserId(UserId userId);
+
 }

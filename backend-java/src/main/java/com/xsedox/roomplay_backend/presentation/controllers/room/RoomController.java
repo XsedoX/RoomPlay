@@ -19,6 +19,7 @@ import com.xsedox.roomplay_backend.application.room.get_room.GetRoomQueryRespons
 import com.xsedox.roomplay_backend.application.room.get_users_room_id.GetUsersRoomIdQuery;
 import com.xsedox.roomplay_backend.application.room.is_user_in_room.IsUserInRoomQuery;
 import com.xsedox.roomplay_backend.application.room.join_room_password.JoinRoomPasswordCommand;
+import com.xsedox.roomplay_backend.application.room.leave_room.LeaveRoomCommand;
 import com.xsedox.roomplay_backend.domain.rooms.RoomId;
 import com.xsedox.roomplay_backend.infrastructure.authentication.RoomPlayPrincipal;
 import com.xsedox.roomplay_backend.infrastructure.messaging.RequestDispatcher;
@@ -89,6 +90,15 @@ public class RoomController {
     var command = new JoinRoomPasswordCommand(principal.getUserId(), dto.roomId(), dto.roomPassword());
     var result = requestDispatcher.dispatch(command);
     result.orElseThrowOnError(err -> new ApplicationErrorException(err, "RoomController.joinRoomPassword"));
+    return ResponseEntity.ok(new SuccessApiResponse<>());
+  }
+
+  @PutMapping("/rooms/leave")
+  public ResponseEntity<SuccessApiResponse<Void>> leaveRoom(
+      @AuthenticationPrincipal RoomPlayPrincipal principal) {
+    var command = new LeaveRoomCommand(principal.getUserId());
+    var result = requestDispatcher.dispatch(command);
+    result.orElseThrowOnError(err -> new ApplicationErrorException(err, "RoomController.leaveRoom"));
     return ResponseEntity.ok(new SuccessApiResponse<>());
   }
 

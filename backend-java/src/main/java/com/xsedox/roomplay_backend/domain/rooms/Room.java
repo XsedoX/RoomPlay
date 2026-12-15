@@ -138,6 +138,10 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     return Collections.unmodifiableSet(members);
   }
 
+  public void leaveRoom(UserId userId) {
+    members.removeIf(member -> member.userId().equals(userId));
+  }
+
   public UserId getHostId() {
     return members.stream()
         .filter(member -> member.userRole().equals(UserRole.HOST))

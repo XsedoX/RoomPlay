@@ -216,6 +216,25 @@ public class RoomControllerTest {
         .andExpect(jsonPath("$.data").value(Matchers.nullValue()));
   }
 
+  @Test
+  @Transactional
+  @WithCustomRoomPlayPrincipal(oidcSubject = ExternalCredentialsDefaults.EXTERNAL_ID, userId = USER_ID)
+  void leaveRoom() throws Exception {
+    var user = UserTestDataBuilder.user().withId(UserId.fromString(USER_ID)).build();
+    var room = RoomTestDataBuilder.room().withHostId(user.getId()).build();
+    var externalCredentials = ExternalCredentialsTestDataBuilder
+        .externalCredentials()
+        .withUserId(user.getId()).build();
+    persistFlushClear(user);
+    persistFlushClear(externalCredentials);
+    persistFlushClear(room);
+
+    mockMvc.perform(put("/rooms/leave")
+        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data").value(Matchers.nullValue()));
+  }
+
   private <E> void persistFlushClear(E entity) {
     entityManager.persist(entity);
     entityManager.flush();

@@ -94,4 +94,10 @@ public class RoomRepositoryImpl implements RoomRepository {
   public Boolean doesUserHaveRoom(UserId userId) {
     return roomJpaRepository.existsByMembers_UserId(userId);
   }
+
+  @Override
+  public Optional<Room> findByUserId(UserId userId) {
+    return roomJpaRepository.findByMembers_UserId(userId);
+  }
+
 }
