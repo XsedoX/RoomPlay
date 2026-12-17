@@ -30,8 +30,7 @@ const URLS = {
   leaveRoom: '/rooms/leave',
   getUserRoomMembership: '/rooms/am-i-in-room',
   joinRoom: '/rooms/join-password',
-  upgradeToWebSocket: '/rooms/ws/upgrade',
-  webSocketTicket: '/room/ws/ticket',
+  upgradeToWebSocket: '/rooms/ws-upgrade',
 };
 
 export const RoomRepository = {

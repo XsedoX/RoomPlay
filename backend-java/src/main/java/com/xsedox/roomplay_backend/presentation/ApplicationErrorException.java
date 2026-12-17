@@ -10,6 +10,7 @@ import com.xsedox.roomplay_backend.application.errors.ApplicationError;
  * ProblemException
  */
 // exception handler not needed thanks to error response exception
+// body holds the problem detail object
 public final class ApplicationErrorException extends ErrorResponseException {
 
   public ApplicationErrorException(ApplicationError error, String detail) {

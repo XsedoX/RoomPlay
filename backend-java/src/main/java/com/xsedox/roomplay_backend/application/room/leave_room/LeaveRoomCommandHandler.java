@@ -26,7 +26,11 @@ public final class LeaveRoomCommandHandler implements CommandHandler<LeaveRoomCo
     }
     var room = roomResult.get();
 
-    room.leaveRoom(request.userId());
+    var result = room.leaveRoom(request.userId());
+    if (result.isFailure()) {
+      return CustomResult.failure(
+          ApplicationError.fromDomainError("LeaveRoomCommandHandler", result.getError()));
+    }
 
     roomRepository.save(room);
     return CustomResult.successNoData();
