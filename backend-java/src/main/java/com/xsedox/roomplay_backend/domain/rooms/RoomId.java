@@ -15,4 +15,5 @@ public record RoomId(@NotNull UUID value) implements ConcreteId {
   public static RoomId create() {
     return new RoomId(UUID.randomUUID());
   }
+
 }

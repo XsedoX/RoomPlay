@@ -97,7 +97,7 @@ public class RoomControllerTest {
     mockMvc.perform(get("/rooms/mine"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.name").value(RoomDefaults.ROOM_NAME))
-        .andExpect(jsonPath("$.data.roomId").value(room.getId().toString()))
+        .andExpect(jsonPath("$.data.roomId").value(room.getId().value().toString()))
         .andExpect(jsonPath("$.data.boostData").value(Matchers.nullValue()))
         .andExpect(jsonPath("$.data.songs", Matchers.hasSize(0)))
         .andExpect(jsonPath("$.data.qrCode").value(RoomDefaults.ENCRYPTED_QR_CODE.value()))

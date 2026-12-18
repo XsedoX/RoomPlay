@@ -89,6 +89,7 @@ export const useRoomStore = defineStore(
       const response = await RoomRepository.getRoom();
       if (response.isSuccess) {
         room.value = {
+          id: new Guid(response.data.roomId),
           name: response.data.name,
           qrCode: response.data.qrCode,
           userRole: response.data.userRole as TUserRole,
