@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Import;
 
 import com.xsedox.roomplay_backend.TestcontainersPostgresConfiguration;
 import com.xsedox.roomplay_backend.TestcontainersRedisConfiguration;
-import com.xsedox.roomplay_backend.infrastructure.config.TestWebSocketAuthConfig;
 
 /**
  * AppIntegrationTest
@@ -21,8 +20,7 @@ import com.xsedox.roomplay_backend.infrastructure.config.TestWebSocketAuthConfig
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import({ TestcontainersPostgresConfiguration.class, TestcontainersRedisConfiguration.class,
-    TestWebSocketAuthConfig.class })
+@Import({ TestcontainersPostgresConfiguration.class, TestcontainersRedisConfiguration.class })
 @AutoConfigureMockMvc
 public @interface AppWebSocketIntegrationTest {
 

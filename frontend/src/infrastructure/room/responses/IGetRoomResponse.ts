@@ -2,8 +2,10 @@ import type { TMusicProvider } from '@/shared/TMusicProvider';
 import type { TSongState } from '../TSongState';
 import type { TVoteStatus } from '../TVoteStatus';
 import type { TUserRole } from '@/infrastructure/user/TUserRole';
+import { Guid } from '@/shared/guid/Guid';
 
 export interface IGetRoomResponse {
+  roomId: Guid;
   name: string;
   boostData: IGetRoomBoostData | null;
   songs: IGetRoomSongListResponse[];
