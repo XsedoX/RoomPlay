@@ -11,12 +11,12 @@ import type { IEnqueueSongRequest } from './requests/IEnqueueSongRequest';
 import { TSnackbarColor } from '../utils/TSnackbarColor';
 import { UserRepository } from '../user/user_repository';
 
-export function useRoomWebSocket(upgradeToWebSocketEndpoint: string) {
+export function useRoomWebSocket() {
   const isConnected = ref(false);
   const roomStore = useRoomStore();
   const notificationStore = useNotificationStore();
   const client = new Client({
-    brokerURL: import.meta.env['VITE_API_WS_URL'] + upgradeToWebSocketEndpoint,
+    brokerURL: import.meta.env.VITE_API_BASE_URL!,
     // // Logs raw STOMP frames (CONNECT, ERROR, etc.) to the browser console
     // debug: (msg) => console.log('[STOMP]', msg),
     //

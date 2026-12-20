@@ -1,0 +1,18 @@
+{
+  "name": "roomplay",
+  "compatibility_date": "2026-12-20",
+  "main": "./worker/index.ts",
+
+  // 1. Serves Vite's dist/ output directly from Cloudflare's edge CDN for free
+  "assets": {
+    "directory": "./dist",
+    // Replaces vercel.json SPA fallback: serves index.html on /rooms/123 refreshes
+    "not_found_handling": "single-page-application",
+    // Only invoke worker/index.ts for backend HTTP, OIDC, and WS paths!
+    "run_worker_first": ["/api/*"],
+  },
+
+  "vars": {
+    "BACKEND_ORIGIN": "https://roomplay-api-361061961111.europe-central2.run.app",
+  },
+}
