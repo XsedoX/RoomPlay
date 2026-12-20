@@ -48,12 +48,12 @@ spring:
               - email
               - https://www.googleapis.com/auth/youtube.readonly
             client-name: youtube
-            redirect-uri: ${OAUTH2_REDIRECT_URI:http://localhost:7654}/api/v1/login/oauth2/code/google
+            redirect-uri: ${CLIENT_ORIGIN:http://localhost:7654}/api/v1/login/oauth2/code/google
 
 application:
   security:
     clientOrigin: ${CLIENT_ORIGIN:http://localhost:5173}
-    clientRedirectUri: ${CLIENT_REDIRECT_URI:http://localhost:5173/signin-oidc}
+    clientRedirectUri: ${CLIENT_ORIGIN:http://localhost:5173}/signin-oidc
     encryptionPassword: "${ENCRYPTION_PASSWORD:0zq3/m3aRfIHPhJotR9s9AVZh66EpjOmtWYXUo0akZo=}"
     encryptionKey: "${ENCRYPTION_KEY:07468f9f9974517f6800c608b4cf3c549ab650df0837f35268b1d0c8899848c9}"
 

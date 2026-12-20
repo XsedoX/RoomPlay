@@ -1,4 +1,4 @@
-name: Deploy Frontend to Vercel (Bun + Vite)
+name: Deploy Frontend to Cloudflare (Bun + Vite)
 permissions:
   contents: read
 
@@ -6,53 +6,47 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - main  # Or your default branch
+      - main # Or your default branch
     paths:
-      - 'frontend/**' # Only run on changes to the frontend
-      - '.github/workflows/deploy-frontend.yml' # Or this file
+      - "frontend/**" # Only run on changes to the frontend
+      - ".github/workflows/deploy-frontend.yml" # Or this file
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: Production
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: ./frontend
-    env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-    
+
     steps:
       - name: Check out code
         uses: actions/checkout@v7
 
-      # Specify the working directory for all commands
-      # Set defaults after checkout
-      - name: Set working directory for subsequent steps
-        run: echo "Setting working directory for subsequent steps"
-      
       - name: Install Bun
         # Use the official action to install Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
-      - name: Install Vercel CLI
-        # We still use npm to globally install the Vercel CLI tool
-        run: bun install -g vercel
-
       - name: Install Dependencies
+        env:
+          VITE_APP_HOST: ${{ vars.CLIENT_ORIGIN }}
         # Use Bun to install from your bun.lockb file
-        run: bun install
+        run: |
+          bun install --frozen-lockfile
+          bun run build
 
-      - name: Pull Vercel Project Info
-        run: vercel pull --yes --environment=production --token=${{ env.VERCEL_TOKEN }}
-
-      - name: Build Project
-        # Vercel's build command will detect Vite + Bun
-        # and run 'bun run build'
-        run: vercel build --prod --token=${{ env.VERCEL_TOKEN }}
-
-      - name: Deploy Project to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ env.VERCEL_TOKEN }}
+      - name: Deploy Static Assets + Worker to Cloudflare
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend
+          packageManager: bun

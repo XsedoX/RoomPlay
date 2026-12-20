@@ -76,7 +76,7 @@ function minIconWidth(device: IHostDeviceDto) {
               <v-badge
                 color="primary"
                 v-if="device.isCurrentDevice || device.isHost"
-                :content="device.isHost ? 'Host' : device.isCurrentDevice ? 'Current' : undefined"
+                :content="device.isHost ? 'Host' : 'Current'"
               >
                 <v-icon
                   size="large"

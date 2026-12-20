@@ -2,7 +2,7 @@
 interface ImportMetaEnv {
   readonly VITE_APP_HOST?: string;
   readonly VITE_APP_PORT?: string;
-  // add other VITE_ variables here as needed
+  readonly VITE_API_BASE_URL?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

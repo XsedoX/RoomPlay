@@ -12,7 +12,7 @@ declare module 'axios' {
   }
 }
 const axiosParams: CreateAxiosDefaults = {
-  baseURL: import.meta.env['VITE_API_BASE_URL'],
+  baseURL: import.meta.env.VITE_APP_HOST!,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
