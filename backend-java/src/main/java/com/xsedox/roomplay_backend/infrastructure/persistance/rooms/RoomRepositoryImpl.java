@@ -77,6 +77,7 @@ public class RoomRepositoryImpl implements RoomRepository {
     }
     return Optional.of(new GetRoomQueryResponse(
         roomInfoHeader.name(),
+        roomInfoHeader.roomId(),
         boostData,
         songs,
         encrypter.decrypt(encryptedQrCode),
@@ -91,7 +92,13 @@ public class RoomRepositoryImpl implements RoomRepository {
   }
 
   @Override
-  public Boolean doesUserHaveRoom(UserId userId) {
+  public boolean doesUserHaveRoom(UserId userId) {
     return roomJpaRepository.existsByMembers_UserId(userId);
   }
+
+  @Override
+  public Optional<Room> findByUserId(UserId userId) {
+    return roomJpaRepository.findByMembers_UserId(userId);
+  }
+
 }

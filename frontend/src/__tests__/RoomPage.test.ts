@@ -33,8 +33,12 @@ vi.mock('@vueuse/core', async (importOriginal) => {
   });
 });
 
-vi.mock('@/infrastructure/websockets/useAppWebSocket', () => ({
-  useAppWebSocket: vi.fn(() => ({ send: vi.fn(), close: vi.fn() })),
+vi.mock('@/infrastructure/room/useRoomWebSocket', () => ({
+  useRoomWebSocket: vi.fn(() => ({
+    connect: vi.fn(),
+    beforeConnect: vi.fn(),
+    isConnected: { value: true },
+  })),
 }));
 vi.mock('@vueuse/integrations/useQRCode', () => ({
   useQRCode: vi.fn(() => ({ value: 'mock-qr-code-data' })),
@@ -44,6 +48,7 @@ const prepareStores = () => {
   const userStore = useUserStore();
   userStore.user = { name: faker.person.firstName(), surname: faker.person.lastName() };
   roomStore.room = {
+    id: Guid.generate(),
     name: faker.word.sample({ length: { min: 5, max: 30 } }),
     boostData: null,
     qrCode: faker.string.uuid(),
@@ -111,7 +116,7 @@ describe('Room Page', () => {
     expect(wrapper.get('[data-testid="user-initials"]').text()).toBe(
       userStore.user!.name.charAt(0) + userStore.user!.surname.charAt(0),
     );
-    expect(wrapper.get('[data-testid="leave-room-btn"').text()).toBe('Leave');
+    expect(wrapper.get('[data-testid="leave-room-btn"').text()).toBe('Delete Room');
     expect(wrapper.get('[data-testid="search-song-text-field"').isVisible()).toBeTruthy();
     const playingSong = wrapper.get('[data-testid="playing-song"]');
     expect(playingSong.isVisible()).toBeTruthy();
@@ -129,13 +134,13 @@ describe('Room Page', () => {
     expect(songs[2]!.text()).toContain(roomStore.songs[2]!.author);
     expect(songs[2]!.text()).toContain(roomStore.songs[2]!.votes.toString());
   });
-  it("checks if the 'Leave Room' button calls leave function", async () => {
+  it("checks if the 'Delete Room' button calls delete function", async () => {
     const router = useRouter();
     const wrapper = createFactory(RoomPage);
     const { roomStore } = prepareStores();
     await flushPromises();
     const leaveRoomButton = wrapper.get('[data-testid="leave-room-btn"');
-    const leaveRoomSpy = vi.spyOn(roomStore, 'leaveRoom').mockResolvedValue();
+    const leaveRoomSpy = vi.spyOn(roomStore, 'deleteRoom').mockResolvedValue();
 
     await leaveRoomButton.trigger('click');
     await flushPromises();

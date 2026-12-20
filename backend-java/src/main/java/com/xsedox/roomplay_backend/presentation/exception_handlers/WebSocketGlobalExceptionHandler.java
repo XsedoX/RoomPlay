@@ -22,6 +22,7 @@ public class WebSocketGlobalExceptionHandler {
   public ProblemDetail handleUnexpected(Exception ex) {
     ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
     pd.setTitle("Internal Server Error");
+    pd.setDetail("An unexpected error occurred. Please try again later.");
     return pd;
   }
 }

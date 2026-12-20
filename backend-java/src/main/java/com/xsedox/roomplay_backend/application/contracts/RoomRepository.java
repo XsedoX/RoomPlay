@@ -16,5 +16,7 @@ public interface RoomRepository extends AbstractRepository<Room, RoomId> {
 
   Optional<RoomId> findIdByUserId(UserId userId);
 
-  Boolean doesUserHaveRoom(UserId userId);
+  boolean doesUserHaveRoom(UserId userId);
+
+  Optional<Room> findByUserId(UserId userId);
 }

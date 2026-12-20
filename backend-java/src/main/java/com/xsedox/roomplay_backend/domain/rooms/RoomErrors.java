@@ -19,4 +19,8 @@ public final class RoomErrors {
       "User is banned from this room");
   public static final DomainError USER_ALREADY_MEMBER = new DomainError("RoomErrors.USER_ALREADY_MEMBER",
       "User is already a member of this room");
+  public static final DomainError USER_NOT_MEMBER = new DomainError("RoomErrors.USER_NOT_MEMBER",
+      "User is not a member of this room");
+  public static final DomainError HOST_CANNOT_LEAVE = new DomainError("RoomErrors.HOST_CANNOT_LEAVE",
+      "Host cannot leave the room. Transfer host role or delete the room.");
 }

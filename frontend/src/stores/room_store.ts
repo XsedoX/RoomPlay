@@ -89,6 +89,7 @@ export const useRoomStore = defineStore(
       const response = await RoomRepository.getRoom();
       if (response.isSuccess) {
         room.value = {
+          id: new Guid(response.data.roomId),
           name: response.data.name,
           qrCode: response.data.qrCode,
           userRole: response.data.userRole as TUserRole,
@@ -118,6 +119,10 @@ export const useRoomStore = defineStore(
     }
     async function leaveRoom() {
       await RoomRepository.leaveRoom();
+      resetRoomStore();
+    }
+    async function deleteRoom() {
+      //await RoomRepository.deleteRoom();
       resetRoomStore();
     }
     async function joinRoomPassword(roomData: IJoinRoomPasswordRequest) {
@@ -151,6 +156,7 @@ export const useRoomStore = defineStore(
       leaveRoom,
       isBoostAvailable,
       joinRoomPassword,
+      deleteRoom,
     };
   },
   {

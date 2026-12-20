@@ -3,7 +3,6 @@ package com.xsedox.roomplay_backend.infrastructure.authentication;
 import static com.xsedox.roomplay_backend.infrastructure.CookieNames.ROOMPLAY_DEVICE_ID;
 
 import java.io.IOException;
-import java.lang.StackWalker.Option;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;

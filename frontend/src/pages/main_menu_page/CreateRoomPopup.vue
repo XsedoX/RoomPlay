@@ -10,6 +10,7 @@ const isPasswordVisible = shallowRef(false);
 const isRepeatPasswordVisible = shallowRef(false);
 const dialog = shallowRef(false);
 const roomStore = useRoomStore();
+const isRoomBeingCreated = shallowRef(false);
 
 const validationSchema = toTypedSchema(
   z
@@ -49,7 +50,9 @@ const onSubmit = handleSubmit(async (values) => {
     roomPassword: values.roomPassword,
     repeatedRoomPassword: values.repeatRoomPassword,
   };
+  isRoomBeingCreated.value = true;
   const validationErrors = await roomStore.createRoom(request);
+  isRoomBeingCreated.value = false;
   if (validationErrors) {
     setErrors(validationErrors);
     return;
@@ -137,6 +140,8 @@ const onSubmit = handleSubmit(async (values) => {
                   type="submit"
                   data-testid="create-room-popup-btn"
                   block
+                  :loading="isRoomBeingCreated"
+                  :disabled="isRoomBeingCreated"
                   rounded="xl"
                 >
                   Create

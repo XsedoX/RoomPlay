@@ -1,6 +1,7 @@
 package com.xsedox.roomplay_backend.presentation.controllers.room;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,12 +12,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Set;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,6 +27,7 @@ import com.xsedox.roomplay_backend.domain.rooms.RoomId;
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.EnqueuedSong;
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.enqueued_song_states.EnqueuedSongState;
 import com.xsedox.roomplay_backend.domain.rooms.enqueued_songs.vote_statuses.VoteStatus;
+import com.xsedox.roomplay_backend.domain.rooms.rooms_members_metadata.RoomsMembersMetadata;
 import com.xsedox.roomplay_backend.domain.rooms.user_roles.UserRole;
 import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
 import com.xsedox.roomplay_backend.domain.shared.contracts.StringHasher;
@@ -56,7 +58,6 @@ import tools.jackson.databind.ObjectMapper;
  * RoomControllerTest
  */
 @AppIntegrationTest
-@AutoConfigureMockMvc
 public class RoomControllerTest {
   static final String USER_ID = "00000000-0000-0000-0000-000000000001";
   static final String JOINING_USER_ID = "00000000-0000-0000-0000-000000000002";
@@ -96,6 +97,7 @@ public class RoomControllerTest {
     mockMvc.perform(get("/rooms/mine"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.name").value(RoomDefaults.ROOM_NAME))
+        .andExpect(jsonPath("$.data.roomId").value(room.getId().value().toString()))
         .andExpect(jsonPath("$.data.boostData").value(Matchers.nullValue()))
         .andExpect(jsonPath("$.data.songs", Matchers.hasSize(0)))
         .andExpect(jsonPath("$.data.qrCode").value(RoomDefaults.ENCRYPTED_QR_CODE.value()))
@@ -214,6 +216,43 @@ public class RoomControllerTest {
         .content(objectMapper.writeValueAsString(joinRoomPasswordDto)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data").value(Matchers.nullValue()));
+
+    var roomFromDb = entityManager.find(Room.class, room.getId());
+    assertNotNull(roomFromDb);
+    assertTrue(
+        roomFromDb.getMembersIds().contains(joiningUser.getId()),
+        "members=" + roomFromDb.getMembersIds() + ", expected=" + joiningUser.getId());
+  }
+
+  @Test
+  @Transactional
+  @WithCustomRoomPlayPrincipal(oidcSubject = ExternalCredentialsDefaults.EXTERNAL_ID, userId = JOINING_USER_ID)
+  void leaveRoom() throws Exception {
+    var host = UserTestDataBuilder.user().withId(UserId.fromString(USER_ID)).build();
+    var leavingUser = UserTestDataBuilder.user().withId(UserId.fromString(JOINING_USER_ID)).build();
+    var externalCredentials = ExternalCredentialsTestDataBuilder
+        .externalCredentials()
+        .withUserId(leavingUser.getId()).build();
+    var leavingUserMetadata = new RoomsMembersMetadata(leavingUser.getId(), UserRole.MEMBER, null);
+    var room = RoomTestDataBuilder
+        .room()
+        .withHostId(host.getId())
+        .withAdditionalMembers(Set.of(leavingUserMetadata)).build();
+    persistFlushClear(host);
+    persistFlushClear(leavingUser);
+    persistFlushClear(externalCredentials);
+    persistFlushClear(room);
+
+    mockMvc.perform(put("/rooms/leave")
+        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data").value(Matchers.nullValue()));
+
+    var roomFromDb = entityManager.find(Room.class, room.getId());
+    assertNotNull(roomFromDb);
+    assertFalse(
+        roomFromDb.getMembersIds().contains(leavingUser.getId()),
+        "members=" + roomFromDb.getMembersIds() + ", expected=" + leavingUser.getId());
   }
 
   private <E> void persistFlushClear(E entity) {

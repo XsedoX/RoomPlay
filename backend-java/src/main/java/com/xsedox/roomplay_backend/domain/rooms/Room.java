@@ -138,6 +138,17 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     return Collections.unmodifiableSet(members);
   }
 
+  public CustomResult<Void, DomainError> leaveRoom(UserId userId) {
+    if (!isUserMember(userId)) {
+      return CustomResult.failure(RoomErrors.USER_NOT_MEMBER);
+    }
+    if (isUserHost(userId)) {
+      return CustomResult.failure(RoomErrors.HOST_CANNOT_LEAVE);
+    }
+    members.removeIf(member -> member.userId().equals(userId));
+    return CustomResult.successNoData();
+  }
+
   public UserId getHostId() {
     return members.stream()
         .filter(member -> member.userRole().equals(UserRole.HOST))
@@ -170,6 +181,11 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     return members.stream().anyMatch(member -> member.userId().equals(userId));
   }
 
+  public boolean isUserHost(UserId userId) {
+    return members.stream()
+        .anyMatch(member -> member.userId().equals(userId) && member.userRole().equals(UserRole.HOST));
+  }
+
   public CustomResult<Void, DomainError> joinRoomPassword(UserId joinerId, String passwordValue,
       StringHasher hasher) {
     if (isUserBanned(joinerId)) {
@@ -181,6 +197,12 @@ public class Room extends AbstractAggregateRoot<RoomId> {
     if (!hasher.verify(passwordValue, this.passwordHash)) {
       return CustomResult.failure(RoomErrors.INCORRECT_PASSWORD);
     }
+
+    var RoomsMembersMetadataResult = RoomsMembersMetadata.create(joinerId, UserRole.MEMBER, null);
+    if (RoomsMembersMetadataResult.isFailure()) {
+      return CustomResult.failure(RoomsMembersMetadataResult.getError());
+    }
+    members.add(RoomsMembersMetadata.create(joinerId, UserRole.MEMBER, null).getData());
 
     return CustomResult.successNoData();
   }

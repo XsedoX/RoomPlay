@@ -4,6 +4,7 @@ import type { TVoteStatus } from '../TVoteStatus';
 import type { TUserRole } from '@/infrastructure/user/TUserRole';
 
 export interface IGetRoomResponse {
+  roomId: string;
   name: string;
   boostData: IGetRoomBoostData | null;
   songs: IGetRoomSongListResponse[];

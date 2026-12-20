@@ -25,6 +25,7 @@ public interface RoomJpaRepository extends JpaRepository<Room, RoomId> {
   @Query("""
       select new com.xsedox.roomplay_backend.infrastructure.persistance.rooms.daos.RoomInfoHeaderDao(
           r.name,
+          r.id,
           r.encryptedQrCode,
           r.boostCooldownSeconds,
           u.userRole,
@@ -116,5 +117,7 @@ public interface RoomJpaRepository extends JpaRepository<Room, RoomId> {
   }
 
   boolean existsByMembers_UserId(UserId userId);
+
+  Optional<Room> findByMembers_UserId(UserId userId);
 
 }
