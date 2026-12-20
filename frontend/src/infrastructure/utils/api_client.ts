@@ -4,6 +4,7 @@ import type { IApiProblemDetailsResponse } from './IApiResponse';
 import { ApiError } from './ApiError';
 import { useNotificationStore } from '@/stores/notification_store';
 import { TSnackbarColor } from './TSnackbarColor';
+import { getAppConfig } from '@/config/env';
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -12,7 +13,7 @@ declare module 'axios' {
   }
 }
 const axiosParams: CreateAxiosDefaults = {
-  baseURL: import.meta.env.VITE_APP_HOST!,
+  baseURL: getAppConfig().apiBaseUrl,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',

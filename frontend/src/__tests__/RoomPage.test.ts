@@ -32,7 +32,6 @@ vi.mock('@vueuse/core', async (importOriginal) => {
     })),
   });
 });
-
 vi.mock('@/infrastructure/room/useRoomWebSocket', () => ({
   useRoomWebSocket: vi.fn(() => ({
     connect: vi.fn(),
