@@ -37,7 +37,7 @@ jobs:
 
       - name: Install Dependencies
         env:
-          VITE_APP_HOST: ${{ vars.VITE_APP_HOST }}
+          VITE_APP_HOST: ${{ vars.CLIENT_ORIGIN }}
         # Use Bun to install from your bun.lockb file
         run: |
           bun install --frozen-lockfile
