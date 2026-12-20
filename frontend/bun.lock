@@ -31,7 +31,6 @@
         "@playwright/test": "^1.66.0",
         "@prettier/plugin-oxc": "^0.2.4",
         "@tsconfig/node22": "^22.0.8",
-        "@types/cucumber": "^7.0.3",
         "@types/jsdom": "^28.0.3",
         "@types/node": "^26.6.12",
         "@vitejs/plugin-vue": "^6.1.1",
@@ -536,8 +535,6 @@
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
     "@types/chai": ["@types/chai@5.2.3", "", { "dependencies": { "@types/deep-eql": "*", "assertion-error": "^2.0.1" } }, "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA=="],
-
-    "@types/cucumber": ["@types/cucumber@7.0.3", "", { "dependencies": { "@cucumber/cucumber": "*" } }, "sha512-uBPVhCO2meZgiEICd+hTWFRn388vNljDuSppdenww2NJnwYF+HudlZQCGugbmcYLYdKw4NZyn1r+SiLU9aQu/g=="],
 
     "@types/deep-eql": ["@types/deep-eql@4.0.2", "", {}, "sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw=="],
 
