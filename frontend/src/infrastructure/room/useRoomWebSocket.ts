@@ -16,7 +16,7 @@ export function useRoomWebSocket() {
   const roomStore = useRoomStore();
   const notificationStore = useNotificationStore();
   const client = new Client({
-    brokerURL: import.meta.env.VITE_API_BASE_URL!,
+    brokerURL: import.meta.env.VITE_API_BASE_URL! + '/rooms/ws',
     // // Logs raw STOMP frames (CONNECT, ERROR, etc.) to the browser console
     // debug: (msg) => console.log('[STOMP]', msg),
     //
