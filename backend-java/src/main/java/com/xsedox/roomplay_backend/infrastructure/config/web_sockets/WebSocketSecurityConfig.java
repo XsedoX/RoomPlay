@@ -26,12 +26,12 @@ public class WebSocketSecurityConfig {
       RoomRepository roomRepository) {
     messages
         .nullDestMatcher().authenticated()
-        .simpSubscribeDestMatchers("/topic/rooms/{roomId}").access((authSupplier, context) -> {
+        .simpSubscribeDestMatchers("/topic/rooms/{roomId}/**").access((authSupplier, context) -> {
           Authentication authentication = authSupplier.get();
           var doesUserHaveRoom = doesUserHaveRoom(authentication, roomRepository);
           return new AuthorizationDecision(doesUserHaveRoom);
         })
-        .simpDestMatchers("/user/**").authenticated()
+        .simpDestMatchers("/user/queue/**").authenticated()
         .simpDestMatchers("/app/rooms/{roomId}/**").access((authSupplier, context) -> {
           Authentication authentication = authSupplier.get();
           var doesUserHaveRoom = doesUserHaveRoom(authentication, roomRepository);

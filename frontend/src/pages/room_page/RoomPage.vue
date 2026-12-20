@@ -11,9 +11,10 @@ import { useRoomStore } from '@/stores/room_store.ts';
 import { useRouter } from 'vue-router';
 import { Time } from '@/shared/Time.ts';
 import { useIntervalFn } from '@vueuse/core';
-import { RoomRepository } from '@/infrastructure/room/room_repository';
+import { TUserRole } from '@/infrastructure/user/TUserRole';
+import { useRoomWebSocket } from '@/infrastructure/room/useRoomWebSocket';
 
-const { enqueueSong, reconnectAttempt, reconnectDelay, status } = RoomRepository.useRoomWebSocket();
+const { enqueueSong, connect } = useRoomWebSocket('/rooms/ws');
 const userStore = useUserStore();
 const roomStore = useRoomStore();
 const router = useRouter();
@@ -25,16 +26,13 @@ const songTimerPercentage = computed(() => {
   );
 });
 
-console.log('RoomPage.vue: reconnectAttempt', reconnectAttempt);
-console.log('RoomPage.vue: reconnectDelay', reconnectDelay);
-console.log('RoomPage.vue: status', status);
-
 onMounted(async () => {
   const isError = await roomStore.getRoom();
   if (isError) {
     await router.replace({ name: 'MainMenuPage' });
     return;
   }
+  connect();
   if (!roomStore.playingSong) {
     pause();
     return;
@@ -63,8 +61,12 @@ function onSongBoosted(event: IGuidEvent) {
 function chooseSong(id: string) {
   enqueueSong({ songExternalId: id });
 }
-async function leaveRoom() {
-  await roomStore.leaveRoom();
+async function handleRoomLeaveDelete() {
+  if (roomStore.room?.userRole === TUserRole.member) {
+    await roomStore.leaveRoom();
+  } else {
+    await roomStore.deleteRoom();
+  }
   await router.replace({ name: 'MainMenuPage' });
 }
 </script>
@@ -83,10 +85,10 @@ async function leaveRoom() {
               data-testid="leave-room-btn"
               color="red"
               rounded="xl"
-              @click="leaveRoom"
+              @click="handleRoomLeaveDelete"
               variant="text"
             >
-              Leave
+              {{ roomStore.room?.userRole === TUserRole.member ? 'Leave Room' : 'Delete Room' }}
             </v-btn>
           </template>
           <template v-slot:top-right-corner>

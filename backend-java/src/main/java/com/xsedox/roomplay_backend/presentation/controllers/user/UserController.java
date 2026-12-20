@@ -1,5 +1,7 @@
 package com.xsedox.roomplay_backend.presentation.controllers.user;
 
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -37,8 +39,10 @@ public class UserController {
   }
 
   @GetMapping("/users/csrf")
-  public ResponseEntity<SuccessApiResponse<CsrfToken>> getCsrfToken(CsrfToken csrfToken) {
-    return ResponseEntity.ok(new SuccessApiResponse<>(csrfToken));
+  public ResponseEntity<SuccessApiResponse<Map<String, String>>> getCsrfToken(CsrfToken csrfToken) {
+    return ResponseEntity.ok(new SuccessApiResponse<>(
+        Map.of("headerName", csrfToken.getHeaderName(),
+            "token", csrfToken.getToken())));
   }
 
 }

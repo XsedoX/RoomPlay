@@ -17,7 +17,7 @@ const shortLivedCache = await builder.addValkey("short-lived-cache");
 
 var api = await builder
   .addSpringBootApp("api", "../backend-java")
-  .withEnvironment("SERVER_PORT", "7654")
+  .withEnvironment("SERVER_PORT", "7654") // Reserved variable has to be SERVER_PORT not PORT (aspire)
   .withEnvironment("DB_HOST", await dbServer.host())
   .withEnvironment("DB_PORT", await dbServer.port())
   .withEnvironment("DB_NAME", "postgres")
@@ -26,6 +26,7 @@ var api = await builder
   .withEnvironment("REDIS_HOST", await shortLivedCache.host())
   .withEnvironment("REDIS_PORT", await shortLivedCache.port())
   .withEnvironment("REDIS_PASSWORD", await shortLivedCache.passwordParameter())
+  .withEnvironment("REDIS_SSL_ENABLED", "false")
   .waitFor(postgres)
   .waitFor(shortLivedCache);
 

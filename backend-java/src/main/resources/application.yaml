@@ -29,7 +29,7 @@ spring:
       username: ${REDIS_USERNAME:}
       password: ${REDIS_PASSWORD:}
       ssl:
-        enabled: true
+        enabled: ${REDIS_SSL_ENABLED:true}
       repositories:
         enabled: false
   flyway:
@@ -48,7 +48,7 @@ spring:
               - email
               - https://www.googleapis.com/auth/youtube.readonly
             client-name: youtube
-            redirect-uri: ${OAUTH2_REDIRECT_URI:}/api/v1/login/oauth2/code/google
+            redirect-uri: ${OAUTH2_REDIRECT_URI:http://localhost:7654}/api/v1/login/oauth2/code/google
 
 application:
   security:

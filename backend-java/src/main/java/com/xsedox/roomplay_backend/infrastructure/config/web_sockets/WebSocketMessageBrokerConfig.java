@@ -30,8 +30,7 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
     registry
         .addEndpoint("/rooms/ws")
         .setAllowedOrigins(securityProperties.clientOrigin())
-        .setHandshakeHandler(handshakeHandler)
-        .withSockJS();
+        .setHandshakeHandler(handshakeHandler);
   }
 
   @Override

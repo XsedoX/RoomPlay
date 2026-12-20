@@ -1,5 +1,3 @@
-import type { TIncomingActionName } from '../websockets/TIncomingActionName';
-
 export interface IPageMetaDto {
   nextPageToken?: string;
   prevPageToken?: string;
@@ -21,7 +19,6 @@ export interface IApiProblemDetailsResponse {
 
 export interface IApiWebSocketResponse<T = void> {
   payload: IApiSuccessResponse<T> | IApiProblemDetailsResponse;
-  actionName: TIncomingActionName;
 }
 
 interface IApiJsonPatchOperation<T = void> {

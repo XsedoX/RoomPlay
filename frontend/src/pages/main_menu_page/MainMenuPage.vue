@@ -33,7 +33,7 @@ async function logout() {
         ></AvatarWithFullName>
       </v-col>
     </v-row>
-    <v-container class="pa-0 ma-0 justify-center align-center d-flex flex-column">
+    <v-container class="pa-0 justify-center align-center d-flex flex-column">
       <v-row class="w-100" justify="center">
         <v-col cols="8" sm="6" md="3" class="text-center pa-2">
           <LogoWithTitleText></LogoWithTitleText>

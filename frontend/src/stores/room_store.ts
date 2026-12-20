@@ -121,6 +121,10 @@ export const useRoomStore = defineStore(
       await RoomRepository.leaveRoom();
       resetRoomStore();
     }
+    async function deleteRoom() {
+      //await RoomRepository.deleteRoom();
+      resetRoomStore();
+    }
     async function joinRoomPassword(roomData: IJoinRoomPasswordRequest) {
       const response = await RoomRepository.joinRoomPassword(roomData);
       if (response.isSuccess) {
@@ -152,6 +156,7 @@ export const useRoomStore = defineStore(
       leaveRoom,
       isBoostAvailable,
       joinRoomPassword,
+      deleteRoom,
     };
   },
   {

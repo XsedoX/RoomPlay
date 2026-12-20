@@ -16,7 +16,6 @@ export const useUserStore = defineStore(
           name: userDataResponse.data.name,
           surname: userDataResponse.data.surname,
         };
-        console.log('User data fetched successfully:', user.value);
       }
       return null;
     }
