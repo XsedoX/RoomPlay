@@ -9,8 +9,8 @@ import { useRoomStore } from '@/stores/room_store';
 import { useNotificationStore } from '@/stores/notification_store';
 import type { IEnqueueSongRequest } from './requests/IEnqueueSongRequest';
 import { TSnackbarColor } from '../utils/TSnackbarColor';
-import { UserRepository } from '../user/user_repository';
 import { getAppConfig } from '@/config/env';
+import { readCookie } from '../utils/cookie_reader';
 
 export function useRoomWebSocket() {
   const isConnected = ref(false);
@@ -27,13 +27,13 @@ export function useRoomWebSocket() {
     //   console.error('Details:', frame.body);
     // },
     beforeConnect: async () => {
-      const token = await UserRepository.getUserCsrfToken();
-      if (!token.isSuccess) {
+      const token = readCookie('XSRF-TOKEN');
+      if (!token) {
         notificationStore.showSnackbar('Failed to get CSRF token', TSnackbarColor.ERROR);
         return;
       }
       client.connectHeaders = {
-        [token.data.headerName]: token.data.token,
+        'X-XSRF-TOKEN': token,
       };
     },
   });

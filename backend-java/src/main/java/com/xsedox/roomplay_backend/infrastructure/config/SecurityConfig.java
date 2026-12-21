@@ -2,6 +2,7 @@ package com.xsedox.roomplay_backend.infrastructure.config;
 
 import java.util.List;
 
+import org.springframework.boot.web.server.servlet.CookieSameSiteSupplier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -49,6 +51,13 @@ public class SecurityConfig {
     return http
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository))
+        .headers(headers -> headers
+            .contentSecurityPolicy(csp -> csp.policyDirectives(
+                "frame-ancestors 'none'; default-src 'none'"))
+            .permissionsPolicyHeader(permissions -> permissions.policy(
+                "accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), camera=(), cross-origin-isolated=(), display-capture=(), document-domain=(), encrypted-media=(), execution-while-not-rendered=(), execution-while-out-of-viewport=(), fullscreen=(), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), navigation-override=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(), usb=(), web-share=(), xr-spatial-tracking=()"))
+            .referrerPolicy(referrer -> referrer.policy(
+                ReferrerPolicy.NO_REFERRER)))
         .authorizeHttpRequests(auth -> auth
             .anyRequest().authenticated())
         .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -58,8 +67,13 @@ public class SecurityConfig {
             .successHandler(this.oAuth2AuthenticationSuccessHandler))
         .logout(logout -> logout
             .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT))
-            .deleteCookies("JSESSIONID"))
+            .deleteCookies("SESSION"))
         .build();
+  }
+
+  @Bean
+  public CookieSameSiteSupplier csrfCookieSameSiteSupplier() {
+    return CookieSameSiteSupplier.ofLax().whenHasName("XSRF-TOKEN");
   }
 
   private OAuth2AuthorizationRequestResolver offlineAccessResolver() {

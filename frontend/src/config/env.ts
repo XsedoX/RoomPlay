@@ -23,12 +23,12 @@ export function createAppConfig(
   if (httpOrigin.protocol !== 'http:' && httpOrigin.protocol !== 'https:') {
     throw new Error(`VITE_APP_ORIGIN must be http:// or https:// (got ${httpOrigin.protocol})`);
   }
-  const apiUrl = new URL(rawApiUrl);
+  const apiUrl = new URL(apiBasePath, rawApiUrl);
   if (apiUrl.protocol !== 'http:' && apiUrl.protocol !== 'https:') {
     throw new Error(`VITE_API_URL must be http:// or https:// (got ${apiUrl.protocol})`);
   }
 
-  const wsUrl = new URL(apiBasePath, apiUrl);
+  const wsUrl = new URL(apiUrl);
   wsUrl.protocol = httpOrigin.protocol === 'https:' ? 'wss:' : 'ws:';
 
   const clientPort = Number.parseInt(rawPort, 10);
