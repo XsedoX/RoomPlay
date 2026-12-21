@@ -10,13 +10,14 @@ import { useNotificationStore } from '@/stores/notification_store';
 import type { IEnqueueSongRequest } from './requests/IEnqueueSongRequest';
 import { TSnackbarColor } from '../utils/TSnackbarColor';
 import { UserRepository } from '../user/user_repository';
+import { getAppConfig } from '@/config/env';
 
 export function useRoomWebSocket(upgradeEndpoint: string) {
   const isConnected = ref(false);
   const roomStore = useRoomStore();
   const notificationStore = useNotificationStore();
   const client = new Client({
-    brokerURL: import.meta.env.VITE_API_BASE_URL! + upgradeEndpoint,
+    brokerURL: getAppConfig().wsBrokerUrl + upgradeEndpoint,
     // // Logs raw STOMP frames (CONNECT, ERROR, etc.) to the browser console
     // debug: (msg) => console.log('[STOMP]', msg),
     //
