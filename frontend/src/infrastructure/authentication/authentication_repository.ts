@@ -5,7 +5,7 @@ import { getAppConfig } from '@/config/env';
 
 const URLS = {
   logout: '/logout',
-  loginGoogle: `${getAppConfig().apiBaseUrl}/oauth2/authorization/google`,
+  loginGoogle: `${getAppConfig().apiUrl}/oauth2/authorization/google`,
 };
 
 export const AuthenticationRepository = {
