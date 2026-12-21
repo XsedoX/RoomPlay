@@ -54,6 +54,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const isDev = mode === 'development';
   const cspAdapter = getCspConfig(isDev);
+  const envConfig = createAppConfig(env.VITE_APP_ORIGIN, env.VITE_APP_PORT, env.VITE_API_URL);
   return {
     test: {
       globals: true,
@@ -79,12 +80,12 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api/v1': {
-          target: 'http://localhost:7654',
+          target: envConfig.apiUrl,
         },
       },
       headers: securityHeaders,
-      host: createAppConfig(env.VITE_APP_ORIGIN, env.VITE_APP_PORT).origin,
-      port: createAppConfig(env.VITE_APP_ORIGIN, env.VITE_APP_PORT).clientPort,
+      host: envConfig.origin,
+      port: envConfig.clientPort,
     },
   };
 });

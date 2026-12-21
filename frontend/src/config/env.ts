@@ -1,26 +1,34 @@
 // frontend/src/config/env.ts
 export interface AppConfig {
   readonly origin: string;
-  readonly apiBaseUrl: string;
+  readonly apiUrl: string;
   readonly wsBrokerUrl: string;
   readonly clientPort: number;
+  readonly apiBasePath: string;
 }
 
 export function createAppConfig(
   rawOrigin: string | undefined,
   rawPort: string | undefined,
+  rawApiUrl: string | undefined,
 ): AppConfig {
+  const apiBasePath = '/api/v1';
   if (!rawOrigin) {
     throw new Error('Missing VITE_APP_ORIGIN! Check .env.development or CI env vars.');
   }
   if (!rawPort) throw new Error('Missing VITE_APP_PORT! ...');
+  if (!rawApiUrl) throw new Error('Missing VITE_API_BASE_URL! ...');
 
   const httpOrigin = new URL(rawOrigin);
   if (httpOrigin.protocol !== 'http:' && httpOrigin.protocol !== 'https:') {
     throw new Error(`VITE_APP_ORIGIN must be http:// or https:// (got ${httpOrigin.protocol})`);
   }
+  const apiUrl = new URL(rawApiUrl);
+  if (apiUrl.protocol !== 'http:' && apiUrl.protocol !== 'https:') {
+    throw new Error(`VITE_API_URL must be http:// or https:// (got ${apiUrl.protocol})`);
+  }
 
-  const wsUrl = new URL('/api/v1/rooms/ws', httpOrigin);
+  const wsUrl = new URL(apiBasePath, apiUrl);
   wsUrl.protocol = httpOrigin.protocol === 'https:' ? 'wss:' : 'ws:';
 
   const clientPort = Number.parseInt(rawPort, 10);
@@ -28,9 +36,10 @@ export function createAppConfig(
     throw new Error(`VITE_APP_PORT must be an integer (got ${rawPort})`);
   return {
     origin: httpOrigin.origin,
-    apiBaseUrl: new URL('/api/v1', httpOrigin).toString(),
+    apiUrl: apiUrl.toString(),
     wsBrokerUrl: wsUrl.toString(),
     clientPort: clientPort,
+    apiBasePath: apiBasePath,
   };
 }
 
@@ -49,8 +58,13 @@ export function getAppConfig(): AppConfig {
         (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[
           'VITE_APP_PORT'
         ],
+      apiUrl:
+        import.meta.env?.VITE_API_URL ??
+        (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[
+          'VITE_API_URL'
+        ],
     };
-    cachedConfig = createAppConfig(raw.origin, raw.port);
+    cachedConfig = createAppConfig(raw.origin, raw.port, raw.apiUrl);
   }
   return cachedConfig;
 }

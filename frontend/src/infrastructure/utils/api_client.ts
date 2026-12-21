@@ -13,7 +13,7 @@ declare module 'axios' {
   }
 }
 const axiosParams: CreateAxiosDefaults = {
-  baseURL: getAppConfig().apiBaseUrl,
+  baseURL: getAppConfig().apiUrl,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',

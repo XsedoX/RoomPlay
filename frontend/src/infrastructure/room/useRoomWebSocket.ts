@@ -12,12 +12,12 @@ import { TSnackbarColor } from '../utils/TSnackbarColor';
 import { UserRepository } from '../user/user_repository';
 import { getAppConfig } from '@/config/env';
 
-export function useRoomWebSocket(upgradeEndpoint: string) {
+export function useRoomWebSocket() {
   const isConnected = ref(false);
   const roomStore = useRoomStore();
   const notificationStore = useNotificationStore();
   const client = new Client({
-    brokerURL: getAppConfig().wsBrokerUrl + upgradeEndpoint,
+    brokerURL: getAppConfig().wsBrokerUrl + '/rooms/ws',
     // // Logs raw STOMP frames (CONNECT, ERROR, etc.) to the browser console
     // debug: (msg) => console.log('[STOMP]', msg),
     //

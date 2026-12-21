@@ -14,7 +14,7 @@ import { useIntervalFn } from '@vueuse/core';
 import { TUserRole } from '@/infrastructure/user/TUserRole';
 import { useRoomWebSocket } from '@/infrastructure/room/useRoomWebSocket';
 
-const { enqueueSong, connect } = useRoomWebSocket('/rooms/ws');
+const { enqueueSong, connect } = useRoomWebSocket();
 const userStore = useUserStore();
 const roomStore = useRoomStore();
 const router = useRouter();
