@@ -42,7 +42,7 @@
     "vue": "^3.5.47",
     "vue-router": "^5.7.0",
     "vuetify": "^4.4.0",
-    "ws": "^8.23.2"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261209.1",
