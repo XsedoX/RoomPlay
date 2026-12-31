@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.xsedox.roomplay_backend.application.contracts.RoomRepository;
 import com.xsedox.roomplay_backend.application.room.get_room.BoostDataDto;
@@ -31,21 +32,25 @@ public class RoomRepositoryImpl implements RoomRepository {
   }
 
   @Override
+  @Transactional
   public Room save(Room entity) {
     return roomJpaRepository.save(entity);
   }
 
   @Override
+  @Transactional
   public void delete(Room entity) {
     roomJpaRepository.delete(entity);
   }
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<Room> findById(RoomId id) {
     return roomJpaRepository.findById(id);
   }
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<GetRoomQueryResponse> findRoomInfoHeaderByUserId(UserId userId) {
     var roomInfoHeaderOptional = roomJpaRepository.findRoomInfoHeaderByUserId(userId);
     if (roomInfoHeaderOptional.isEmpty()) {
@@ -87,16 +92,19 @@ public class RoomRepositoryImpl implements RoomRepository {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<RoomId> findIdByUserId(UserId userId) {
     return roomJpaRepository.findRoomIdByUserId(userId);
   }
 
   @Override
+  @Transactional(readOnly = true)
   public boolean doesUserHaveRoom(UserId userId) {
     return roomJpaRepository.existsByMembers_UserId(userId);
   }
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<Room> findByUserId(UserId userId) {
     return roomJpaRepository.findByMembers_UserId(userId);
   }

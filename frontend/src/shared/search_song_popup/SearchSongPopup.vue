@@ -3,12 +3,16 @@ import type { TSearchSongPopupEmits } from '@/shared/search_song_popup/TSearchSo
 import type IMusicDataListElementDto from '@/shared/music_data_list_element/IMusicDataListElementDto.ts';
 import MusicDataListElement from '@/shared/music_data_list_element/MusicDataListElement.vue';
 import type IStringEvent from '../IStringEvent';
-import { useDebounceFn } from '@vueuse/core';
+import { useDebounceFn, useTimeoutFn } from '@vueuse/core';
 import { SongRepository } from '@/infrastructure/songs/song_repository';
 import type ISearchSongRequest from '@/infrastructure/songs/ISearchSongRequest';
 import * as z from 'zod';
 import type { IInfiniteScrollProps } from '../IInfiniteScrollProps';
 import { shallowRef } from 'vue';
+import { useUserStore } from '@/stores/user_store';
+import { useRoomStore } from '@/stores/room_store';
+import { useNotificationStore } from '@/stores/notification_store';
+import { TSnackbarColor } from '@/infrastructure/utils/TSnackbarColor';
 
 const popup = shallowRef(false);
 const emit = defineEmits<TSearchSongPopupEmits>();
@@ -52,6 +56,26 @@ const searchForSong = useDebounceFn(async (value: string) => {
   isSearching.value = false;
 }, 500);
 
+function isUsersMusicProviderTheSameAsRooms(): boolean {
+  const userStore = useUserStore();
+  const roomStore = useRoomStore();
+  return userStore.user?.musicProvider === roomStore.room?.musicProvider;
+}
+const { start, stop } = useTimeoutFn(
+  () => {
+    if (!isUsersMusicProviderTheSameAsRooms()) {
+      const notificationStore = useNotificationStore();
+      notificationStore.showSnackbar(
+        "Your music provider does not match the room's music provider. Some songs may not be available.",
+        TSnackbarColor.INFO,
+        'top center',
+        5000,
+      );
+    }
+  },
+  500,
+  { immediate: false },
+);
 function sendChosenSong(event: IStringEvent) {
   emit('on-song-choice', event.id);
 }
@@ -86,16 +110,22 @@ async function loadNextPage({ done }: IInfiniteScrollProps) {
   }
   done('ok');
 }
-function resetSearch() {
+function handlePopupChange(isOpen: boolean) {
   searchQueryString.value = '';
   songList.value = [];
   nextPageToken.value = undefined;
   hasNextPage.value = false;
+
+  if (isOpen) {
+    start();
+  } else {
+    stop();
+  }
 }
 </script>
 
 <template>
-  <v-dialog activator="parent" v-model="popup" @update:modelValue="resetSearch">
+  <v-dialog activator="parent" v-model="popup" @update:modelValue="handlePopupChange">
     <template v-slot:default>
       <v-row no-gutters justify="center">
         <v-col cols="12" sm="10" md="8" lg="6" xl="4">

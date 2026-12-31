@@ -60,7 +60,8 @@ public final class ExternalCredentialsTestDataBuilder {
 
   public static AccessToken createToken() {
     var issuedAt = Instant.now();
-    return new AccessToken(new EncryptedString("test-encrypted-access-token"), issuedAt.plusSeconds(3600));
+    return AccessToken.create(new EncryptedString("test-encrypted-access-token"), issuedAt.plusSeconds(3600))
+        .orElseThrowOnError((_) -> new IllegalStateException("Failed to create AccessToken"));
   }
 
   public static EncryptedString createEncryptedRefreshToken() {

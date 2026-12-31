@@ -15,6 +15,7 @@ export const useUserStore = defineStore(
         user.value = {
           name: userDataResponse.data.name,
           surname: userDataResponse.data.surname,
+          musicProvider: userDataResponse.data.musicProvider,
         };
       }
       return null;

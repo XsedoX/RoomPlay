@@ -4,8 +4,8 @@ import com.xsedox.roomplay_backend.domain.shared.DomainError;
 import com.xsedox.roomplay_backend.domain.shared.result.CustomResult;
 
 public enum MusicProvider {
-  SPOTIFY("spotify"),
-  YOUTUBE("youtube");
+  SPOTIFY(Names.SPOTIFY),
+  YOUTUBE(Names.YOUTUBE);
 
   private final String value;
 
@@ -23,5 +23,10 @@ public enum MusicProvider {
         return CustomResult.success(mp);
     }
     return CustomResult.failure(MusicProviderErrors.MUSIC_PROVIDER_CANNOT_BE_NULL);
+  }
+
+  public static class Names {
+    public static final String SPOTIFY = "spotify";
+    public static final String YOUTUBE = "youtube";
   }
 }

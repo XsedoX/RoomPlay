@@ -60,7 +60,9 @@ public class ExternalCredentials extends AbstractAggregateRoot<UserId> {
 
   public static CustomResult<ExternalCredentials, DomainError> create(UserId id, String externalId,
       AccessToken accessToken,
-      EncryptedString refreshToken, MusicProvider musicProvider, Instant accessTokenIssuedAtUtc) {
+      EncryptedString refreshToken,
+      MusicProvider musicProvider,
+      Instant accessTokenIssuedAtUtc) {
     if (externalId == null || externalId.isBlank()) {
       return CustomResult.failure(ExternalCredentialsErrors.EXTERNAL_ID_CANNOT_BE_NULL_OR_BLANK);
     }

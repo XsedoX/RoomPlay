@@ -9,14 +9,18 @@ import { useRoomStore } from '@/stores/room_store';
 import { useNotificationStore } from '@/stores/notification_store';
 import type { IEnqueueSongRequest } from './requests/IEnqueueSongRequest';
 import { TSnackbarColor } from '../utils/TSnackbarColor';
+import { UserRepository } from '../user/user_repository';
 import { getAppConfig } from '@/config/env';
-import { readCookie } from '../utils/cookie_reader';
+
+const HEARTBEAT_INTERVAL_MS = 25_000; // 25 seconds
 
 export function useRoomWebSocket() {
   const isConnected = ref(false);
   const roomStore = useRoomStore();
   const notificationStore = useNotificationStore();
   const client = new Client({
+    heartbeatIncoming: HEARTBEAT_INTERVAL_MS,
+    heartbeatOutgoing: HEARTBEAT_INTERVAL_MS,
     brokerURL: getAppConfig().wsBrokerUrl + '/rooms/ws',
     // // Logs raw STOMP frames (CONNECT, ERROR, etc.) to the browser console
     // debug: (msg) => console.log('[STOMP]', msg),
@@ -27,13 +31,13 @@ export function useRoomWebSocket() {
     //   console.error('Details:', frame.body);
     // },
     beforeConnect: async () => {
-      const token = readCookie('XSRF-TOKEN');
-      if (!token) {
+      const token = await UserRepository.getUserCsrfToken();
+      if (!token.isSuccess) {
         notificationStore.showSnackbar('Failed to get CSRF token', TSnackbarColor.ERROR);
         return;
       }
       client.connectHeaders = {
-        'X-XSRF-TOKEN': token,
+        [token.data.headerName]: token.data.token,
       };
     },
   });

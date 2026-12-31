@@ -34,10 +34,10 @@ import com.xsedox.roomplay_backend.infrastructure.authentication.OAuth2Authentic
 public class SecurityConfig {
   private final ClientRegistrationRepository clientRegistrationRepository;
   private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
-  private final SecurityProperties securityProperties;
+  private final ApplicationProperties securityProperties;
 
   public SecurityConfig(ClientRegistrationRepository clientRegistrationRepository,
-      OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler, SecurityProperties securityProperties) {
+      OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler, ApplicationProperties securityProperties) {
     this.clientRegistrationRepository = clientRegistrationRepository;
     this.oAuth2AuthenticationSuccessHandler = oAuth2AuthenticationSuccessHandler;
     this.securityProperties = securityProperties;
@@ -82,7 +82,6 @@ public class SecurityConfig {
 
     defaultResolver.setAuthorizationRequestCustomizer(customizer -> customizer.additionalParameters(params -> {
       params.put("access_type", "offline");
-      params.put("prompt", "consent");
     }));
     return defaultResolver;
   }

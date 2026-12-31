@@ -38,7 +38,7 @@ import com.xsedox.roomplay_backend.domain.users.devices.DeviceId;
 import com.xsedox.roomplay_backend.domain.users.devices.device_types.DeviceType;
 import com.xsedox.roomplay_backend.infrastructure.CookieNames;
 import com.xsedox.roomplay_backend.infrastructure.HeaderNames;
-import com.xsedox.roomplay_backend.infrastructure.config.SecurityProperties;
+import com.xsedox.roomplay_backend.infrastructure.config.ApplicationProperties;
 import com.xsedox.roomplay_backend.presentation.ApiBasePath;
 
 import jakarta.servlet.http.Cookie;
@@ -58,14 +58,14 @@ public final class OAuth2AuthenticationSuccessHandler implements AuthenticationS
   private final OAuth2AuthorizedClientService authorizedClientService;
   private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
   private final CommandHandler<LoginRegisterUserCommand, LoginRegisterUserCommandResponse> loginRegisterUserHandler;
-  private final SecurityProperties securityProperties;
+  private final ApplicationProperties applicationProperties;
 
   public OAuth2AuthenticationSuccessHandler(OAuth2AuthorizedClientService authorizedClientService,
       CommandHandler<LoginRegisterUserCommand, LoginRegisterUserCommandResponse> loginRegisterUserHandler,
-      SecurityProperties securityProperties) {
+      ApplicationProperties appProperties) {
     this.authorizedClientService = authorizedClientService;
     this.loginRegisterUserHandler = loginRegisterUserHandler;
-    this.securityProperties = securityProperties;
+    this.applicationProperties = appProperties;
   }
 
   @Override
@@ -165,6 +165,6 @@ public final class OAuth2AuthenticationSuccessHandler implements AuthenticationS
         .maxAge(MAX_AGE_ONE_YEAR_IN_SECONDS)
         .build();
     httpServletResponse.addHeader(SET_COOKIE_HEADER, deviceIdCookie.toString());
-    httpServletResponse.sendRedirect(this.securityProperties.clientRedirectUri());
+    httpServletResponse.sendRedirect(this.applicationProperties.clientRedirectUri());
   }
 }

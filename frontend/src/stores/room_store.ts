@@ -94,6 +94,7 @@ export const useRoomStore = defineStore(
           qrCode: response.data.qrCode,
           userRole: response.data.userRole as TUserRole,
           boostData: response.data.boostData,
+          musicProvider: response.data.musicProvider,
         };
         songs.value = response.data.songs.map((song) => ({
           ...song,

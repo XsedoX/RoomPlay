@@ -20,6 +20,7 @@ import com.xsedox.roomplay_backend.infrastructure.authentication.RoomPlayPrincip
 @Configuration
 @EnableWebSocketSecurity
 public class WebSocketSecurityConfig {
+
   @Bean
   AuthorizationManager<Message<?>> messageAuthorizationManager(
       MessageMatcherDelegatingAuthorizationManager.Builder messages,

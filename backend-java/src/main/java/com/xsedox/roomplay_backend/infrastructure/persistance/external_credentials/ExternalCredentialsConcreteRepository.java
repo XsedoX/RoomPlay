@@ -6,6 +6,8 @@ import org.springframework.stereotype.Repository;
 
 import com.xsedox.roomplay_backend.application.contracts.ExternalCredentialsRepository;
 import com.xsedox.roomplay_backend.domain.external_credentials.ExternalCredentials;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.access_tokens.AccessToken;
+import com.xsedox.roomplay_backend.domain.shared.value_objects.music_providers.MusicProvider;
 import com.xsedox.roomplay_backend.domain.users.UserId;
 
 /**
@@ -37,6 +39,21 @@ public class ExternalCredentialsConcreteRepository implements ExternalCredential
   @Override
   public void delete(ExternalCredentials entity) {
     externalCredentialsJpaRepository.delete(entity);
+  }
+
+  @Override
+  public Optional<MusicProvider> findMusicProviderByUserId(UserId userId) {
+    return externalCredentialsJpaRepository.getMusicProviderByUserId(userId);
+  }
+
+  @Override
+  public Optional<AccessToken> findAccessTokenByUserId(UserId userId) {
+    return externalCredentialsJpaRepository.getAccessTokenByUserId(userId);
+  }
+
+  @Override
+  public Optional<ExternalCredentials> findByUserId(UserId userId) {
+    return externalCredentialsJpaRepository.findByUserId(userId);
   }
 
 }

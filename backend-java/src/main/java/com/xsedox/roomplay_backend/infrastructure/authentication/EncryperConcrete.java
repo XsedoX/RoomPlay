@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.xsedox.roomplay_backend.domain.shared.contracts.StringEncrypter;
 import com.xsedox.roomplay_backend.domain.shared.value_objects.encypted_strings.EncryptedString;
-import com.xsedox.roomplay_backend.infrastructure.config.SecurityProperties;
+import com.xsedox.roomplay_backend.infrastructure.config.ApplicationProperties;
 
 /**
  * TokenEncryperConcrete
@@ -19,7 +19,7 @@ import com.xsedox.roomplay_backend.infrastructure.config.SecurityProperties;
 public final class EncryperConcrete implements StringEncrypter {
   private final AesGcmBytesEncryptor textEncryptor;
 
-  public EncryperConcrete(SecurityProperties securityProperties) {
+  public EncryperConcrete(ApplicationProperties securityProperties) {
     this.textEncryptor = AesGcmBytesEncryptor.withPassword(securityProperties.encryptionPassword(),
         securityProperties.encryptionKey()).build();
   }

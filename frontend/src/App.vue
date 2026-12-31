@@ -11,8 +11,8 @@ const notificationStore = useNotificationStore();
   <v-snackbar
     v-model="notificationStore.snackbarVisible"
     :color="notificationStore.snackbarColor"
-    :timeout="3000"
-    location="top right"
+    :timeout="notificationStore.snackbarTimeout"
+    :location="notificationStore.snackbarLocation"
   >
     {{ notificationStore.snackbarMessage }}
   </v-snackbar>

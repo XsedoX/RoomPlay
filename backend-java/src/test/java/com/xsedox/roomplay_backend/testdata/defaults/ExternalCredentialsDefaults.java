@@ -12,7 +12,8 @@ public final class ExternalCredentialsDefaults {
   public static final String EXTERNAL_ID = "test-external-id";
   public static final EncryptedString ENCRYPTED_REFRESH_TOKEN = new EncryptedString("test-encrypted-refresh-token");
   public static final MusicProvider MUSIC_PROVIDER = MusicProvider.YOUTUBE;
-  public static final AccessToken ACCESS_TOKEN = new AccessToken(ENCRYPTED_REFRESH_TOKEN, ACCESS_TOKEN_EXPIRES_AT);
+  public static final AccessToken ACCESS_TOKEN = AccessToken.create(ENCRYPTED_REFRESH_TOKEN, ACCESS_TOKEN_EXPIRES_AT)
+      .orElseThrowOnError((_) -> new IllegalStateException("Failed to create access token for test data"));
 
   private ExternalCredentialsDefaults() {
   }
